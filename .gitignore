@@ -1,0 +1,8 @@
+58api-video-out/
+58api-video-projects/
+node_modules/
+*.log
+.DS_Store
+config.json
+*.mp4
+*-pose.pt

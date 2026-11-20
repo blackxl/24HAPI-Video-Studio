@@ -1,0 +1,61 @@
+{
+  "name": "58api-video-studio",
+  "version": "0.12.1",
+  "description": "一个插件调用 58API 全部视频模型，一句话出短片和广告片，还能反推参考视频。适配 Claude、Codex、ZCode、DSH 等多种客户端！",
+  "icon": "plugins/58api-video-studio/assets/plugin-logo.png",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "58api",
+    "video-generation",
+    "seedance"
+  ],
+  "author": {
+    "name": "58api.net",
+    "url": "https://58api.net/"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blackxl/58API-Video-Studio.git"
+  },
+  "homepage": "https://github.com/blackxl/58API-Video-Studio#readme",
+  "bugs": {
+    "url": "https://github.com/blackxl/58API-Video-Studio/issues"
+  },
+  "type": "module",
+  "main": "./dsh/index.js",
+  "exports": {
+    ".": "./dsh/index.js",
+    "./locale/*": "./locale/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dsh/",
+    "locale/",
+    "plugins/58api-video-studio/skills/",
+    "plugins/58api-video-studio/assets/plugin-logo.png",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "THIRD-PARTY-LICENSE-seedance25os.txt"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./dsh/cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "check": "node --check dsh/index.js && node --test dsh/package.test.mjs tests/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-skill-filesystem": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-skill-filesystem": {
+      "optional": true
+    }
+  }
+}

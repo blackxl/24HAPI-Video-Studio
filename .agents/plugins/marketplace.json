@@ -1,0 +1,20 @@
+{
+  "name": "58api-video-plugins",
+  "interface": {
+    "displayName": "58API-Video-Studio"
+  },
+  "plugins": [
+    {
+      "name": "58api-video-studio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/58api-video-studio"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
