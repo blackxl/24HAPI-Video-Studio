@@ -23,7 +23,7 @@ import {
   fetchVideoCatalog,
   fetchAccount,
   priceLabel,
-} from "../plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs";
+} from "../plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs";
 
 test("first-use introduction covers all main workflows and chat-first credential setup", () => {
   const intro = ONBOARDING_LINES.join("\n");
@@ -52,15 +52,15 @@ test("chat-provided access token is verified, saved, masked and does not trigger
   await once(server, "listening");
   t.after(() => server.close());
 
-  const home = mkdtempSync(join(tmpdir(), "58api-chat-token-"));
+  const home = mkdtempSync(join(tmpdir(), "24hapi-chat-token-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const { port } = server.address();
-  mkdirSync(join(home, ".58api"), { recursive: true });
-  writeFileSync(join(home, ".58api", "video-studio.json"), JSON.stringify({ baseUrl: `http://127.0.0.1:${port}` }));
-  const cliPath = fileURLToPath(new URL("../plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs", import.meta.url));
+  mkdirSync(join(home, ".24hapi"), { recursive: true });
+  writeFileSync(join(home, ".24hapi", "video-studio.json"), JSON.stringify({ baseUrl: `http://127.0.0.1:${port}` }));
+  const cliPath = fileURLToPath(new URL("../plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs", import.meta.url));
   const env = { ...process.env, USERPROFILE: home, HOME: home };
-  delete env.API58_VIDEO_STUDIO_ACCESS_TOKEN;
-  delete env.API58_VIDEO_STUDIO_USER_ID;
+  delete env.API24H_VIDEO_STUDIO_ACCESS_TOKEN;
+  delete env.API24H_VIDEO_STUDIO_USER_ID;
   const token = "chat-token-value";
   const child = spawn(process.execPath, [cliPath, "--set-access-token", token], { env, windowsHide: true });
   let stdout = "", stderr = "";
@@ -70,16 +70,16 @@ test("chat-provided access token is verified, saved, masked and does not trigger
   assert.equal(code, 0, stderr);
   assert.doesNotMatch(stdout, new RegExp(token));
   assert.doesNotMatch(stdout, /立即撤销|重新创建/);
-  const saved = JSON.parse(readFileSync(join(home, ".58api", "video-studio.json"), "utf8"));
+  const saved = JSON.parse(readFileSync(join(home, ".24hapi", "video-studio.json"), "utf8"));
   assert.equal(saved.accessToken, token);
   assert.equal(saved.userId, "7");
   assert.equal(saved.baseUrl, `http://127.0.0.1:${port}`);
 });
 
-test("preflight reuses the Key that 58API-image-gen saved in ~/.58api", async (t) => {
+test("preflight reuses the Key that 24HAPI-image-gen saved in ~/.24hapi", async (t) => {
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "application/json");
-    if (req.url === "/v1/models" && req.headers.authorization === "Bearer shared-58api-key") {
+    if (req.url === "/v1/models" && req.headers.authorization === "Bearer shared-24hapi-key") {
       res.end(JSON.stringify({ data: [{ id: "gpt-image-2" }] }));
       return;
     }
@@ -89,17 +89,17 @@ test("preflight reuses the Key that 58API-image-gen saved in ~/.58api", async (t
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => server.close());
-  const home = mkdtempSync(join(tmpdir(), "58api-shared-dir-"));
+  const home = mkdtempSync(join(tmpdir(), "24hapi-shared-dir-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
-  const dir = join(home, ".58api");
+  const dir = join(home, ".24hapi");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "video-studio.json"), JSON.stringify({ baseUrl: `http://127.0.0.1:${server.address().port}` }));
-  writeFileSync(join(dir, "image-gen.json"), JSON.stringify({ workers: [{ id: "default", apiKey: "shared-58api-key", enabled: true }], model: "gpt-image-2" }));
-  const cliPath = fileURLToPath(new URL("../plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs", import.meta.url));
+  writeFileSync(join(dir, "image-gen.json"), JSON.stringify({ workers: [{ id: "default", apiKey: "shared-24hapi-key", enabled: true }], model: "gpt-image-2" }));
+  const cliPath = fileURLToPath(new URL("../plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs", import.meta.url));
   const env = { ...process.env, USERPROFILE: home, HOME: home };
-  delete env.API58_VIDEO_STUDIO_API_KEY;
-  delete env.API58_KEY;
-  delete env.API58_CONFIG_DIR;
+  delete env.API24H_VIDEO_STUDIO_API_KEY;
+  delete env.API24H_KEY;
+  delete env.API24H_CONFIG_DIR;
   const child = spawn(process.execPath, [cliPath, "preflight", "--scope", "image", "--json"], { env, windowsHide: true });
   let stdout = "", stderr = "";
   child.stdout.on("data", (chunk) => { stdout += chunk; });
@@ -108,10 +108,10 @@ test("preflight reuses the Key that 58API-image-gen saved in ~/.58api", async (t
   assert.equal(code, 0, stderr);
   const preflight = JSON.parse(stdout);
   assert.equal(preflight.ready, true);
-  assert.match(preflight.apiKey.source, /[\\/]\.58api[\\/]image-gen\.json$/);
+  assert.match(preflight.apiKey.source, /[\\/]\.24hapi[\\/]image-gen\.json$/);
 });
 
-test("does not read 88API or Seedance keys, and prefers the 58API sister-plugin Key", async (t) => {
+test("does not read 88API or Seedance keys, and prefers the 24HAPI sister-plugin Key", async (t) => {
   const seen = [];
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "application/json");
@@ -133,27 +133,27 @@ test("does not read 88API or Seedance keys, and prefers the 58API sister-plugin 
   await once(server, "listening");
   t.after(() => server.close());
 
-  const home = mkdtempSync(join(tmpdir(), "58api-ignore-88-"));
+  const home = mkdtempSync(join(tmpdir(), "24hapi-ignore-88-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const { port } = server.address();
   const base = { baseUrl: `http://127.0.0.1:${port}` };
   const decoy = JSON.stringify({ ...base, apiKey: "decoy-88-key" });
   mkdirSync(join(home, ".88api"), { recursive: true });
   mkdirSync(join(home, ".seedance-studio"), { recursive: true });
-  mkdirSync(join(home, ".58api"), { recursive: true });
+  mkdirSync(join(home, ".24hapi"), { recursive: true });
   mkdirSync(join(home, ".codex"), { recursive: true });
   writeFileSync(join(home, ".88api", "video-studio.json"), decoy);
   writeFileSync(join(home, ".88api", "image-gen.json"), JSON.stringify({ workers: [{ id: "default", apiKey: "decoy-88-key", enabled: true }] }));
   writeFileSync(join(home, ".seedance-studio", "config.json"), decoy);
   writeFileSync(join(home, ".codex", "88api-image-gen-config.json"), JSON.stringify({ workers: [{ apiKey: "decoy-88-key", enabled: true }] }));
   writeFileSync(join(home, ".codex", "88api-nano-banana-config.json"), JSON.stringify({ workers: [{ apiKey: "decoy-88-key", enabled: true }] }));
-  writeFileSync(join(home, ".58api", "video-studio.json"), JSON.stringify(base));
-  writeFileSync(join(home, ".58api", "image-gen.json"), JSON.stringify({ workers: [{ id: "default", apiKey: "good-58-key", enabled: true }], model: "gpt-image-2" }));
-  const cliPath = fileURLToPath(new URL("../plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs", import.meta.url));
+  writeFileSync(join(home, ".24hapi", "video-studio.json"), JSON.stringify(base));
+  writeFileSync(join(home, ".24hapi", "image-gen.json"), JSON.stringify({ workers: [{ id: "default", apiKey: "good-58-key", enabled: true }], model: "gpt-image-2" }));
+  const cliPath = fileURLToPath(new URL("../plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs", import.meta.url));
   const env = { ...process.env, USERPROFILE: home, HOME: home, API88_KEY: "decoy-88-env", SEEDANCE_STUDIO_API_KEY: "decoy-88-env", API88_CONFIG_DIR: join(home, ".88api") };
-  delete env.API58_KEY;
-  delete env.API58_VIDEO_STUDIO_API_KEY;
-  delete env.API58_CONFIG_DIR;
+  delete env.API24H_KEY;
+  delete env.API24H_VIDEO_STUDIO_API_KEY;
+  delete env.API24H_CONFIG_DIR;
   const runCli = (args) => new Promise((resolveRun) => {
     const child = spawn(process.execPath, [cliPath, ...args], { env, windowsHide: true });
     let stdout = "", stderr = "";
@@ -166,11 +166,11 @@ test("does not read 88API or Seedance keys, and prefers the 58API sister-plugin 
   assert.equal(withSister.code, 0, withSister.stderr);
   const preflight = JSON.parse(withSister.stdout);
   assert.equal(preflight.ready, true);
-  assert.match(preflight.apiKey.source, /[\\/]\.58api[\\/]image-gen\.json$/);
+  assert.match(preflight.apiKey.source, /[\\/]\.24hapi[\\/]image-gen\.json$/);
   assert.deepEqual(seen, ["Bearer good-58-key"]);
 
   seen.length = 0;
-  rmSync(join(home, ".58api", "image-gen.json"));
+  rmSync(join(home, ".24hapi", "image-gen.json"));
   const only88 = await runCli(["preflight", "--scope", "image", "--json"]);
   assert.equal(only88.code, 0, only88.stderr);
   const empty = JSON.parse(only88.stdout);
@@ -198,20 +198,20 @@ test("image preflight reuses the Image2 plugin Key and keeps gpt-image-2 as the 
   await once(server, "listening");
   t.after(() => server.close());
 
-  const home = mkdtempSync(join(tmpdir(), "58api-shared-key-"));
+  const home = mkdtempSync(join(tmpdir(), "24hapi-shared-key-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
-  const api58Dir = join(home, ".58api");
+  const api24hDir = join(home, ".24hapi");
   const codexDir = join(home, ".codex");
-  mkdirSync(api58Dir, { recursive: true });
+  mkdirSync(api24hDir, { recursive: true });
   mkdirSync(codexDir, { recursive: true });
   const { port } = server.address();
-  writeFileSync(join(api58Dir, "video-studio.json"), JSON.stringify({ baseUrl: `http://127.0.0.1:${port}` }));
-  writeFileSync(join(codexDir, "58api-image-gen-config.json"), JSON.stringify({ workers: [{ name: "default", apiKey: "shared-image2-key", enabled: true }], model: "gpt-image-2" }));
-  const cliPath = fileURLToPath(new URL("../plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs", import.meta.url));
+  writeFileSync(join(api24hDir, "video-studio.json"), JSON.stringify({ baseUrl: `http://127.0.0.1:${port}` }));
+  writeFileSync(join(codexDir, "24hapi-image-gen-config.json"), JSON.stringify({ workers: [{ name: "default", apiKey: "shared-image2-key", enabled: true }], model: "gpt-image-2" }));
+  const cliPath = fileURLToPath(new URL("../plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs", import.meta.url));
   const env = { ...process.env, USERPROFILE: home, HOME: home };
-  delete env.API58_VIDEO_STUDIO_API_KEY;
-  delete env.API58_KEY;
-  delete env.API58_CONFIG_DIR;
+  delete env.API24H_VIDEO_STUDIO_API_KEY;
+  delete env.API24H_KEY;
+  delete env.API24H_CONFIG_DIR;
   const runCli = (args) => new Promise((resolveRun) => {
     const child = spawn(process.execPath, [cliPath, ...args], { env, windowsHide: true });
     let stdout = "", stderr = "";
@@ -225,7 +225,7 @@ test("image preflight reuses the Image2 plugin Key and keeps gpt-image-2 as the 
   const preflight = JSON.parse(preflightRun.stdout);
   assert.equal(preflight.ready, true);
   assert.equal(preflight.apiKey.configured, true);
-  assert.match(preflight.apiKey.source, /58api-image-gen-config\.json$/);
+  assert.match(preflight.apiKey.source, /24hapi-image-gen-config\.json$/);
   assert.equal(preflight.image.model, "gpt-image-2");
 
   const dryRun = await runCli(["image", "--prompt", "product", "--dry-run", "--out", join(home, "out")]);
@@ -248,14 +248,14 @@ test("Image 2.5 presets survive config and preflight and route generation and ed
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => server.close());
-  const home = mkdtempSync(join(tmpdir(), "58api-image25-"));
+  const home = mkdtempSync(join(tmpdir(), "24hapi-image25-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
-  mkdirSync(join(home, ".58api"), { recursive: true });
-  const configPath = join(home, ".58api", "video-studio.json");
+  mkdirSync(join(home, ".24hapi"), { recursive: true });
+  const configPath = join(home, ".24hapi", "video-studio.json");
   const reference = join(home, "reference.png");
   writeFileSync(reference, Buffer.from("89504e470d0a1a0a", "hex"));
-  const cliPath = fileURLToPath(new URL("../plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs", import.meta.url));
-  const env = { ...process.env, USERPROFILE: home, HOME: home, API58_KEY: "mock-key" };
+  const cliPath = fileURLToPath(new URL("../plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs", import.meta.url));
+  const env = { ...process.env, USERPROFILE: home, HOME: home, API24H_KEY: "mock-key" };
   const runCli = (args) => new Promise((resolveRun, reject) => {
     const child = spawn(process.execPath, [cliPath, ...args], { env, windowsHide: true });
     let stdout = "", stderr = "";
@@ -355,7 +355,7 @@ test("filters video rows and accepts only /v1/videos-compatible endpoint types",
   assert.equal(endpointCompatible({ supported_endpoint_types: ["openai"] }), false);
 });
 
-test("keeps live 58API Veo model names while applying the Veo payload schema", () => {
+test("keeps live 24HAPI Veo model names while applying the Veo payload schema", () => {
   const adapter = explicitVideoAdapter("veo-3.1-fast");
   assert.equal(adapter.apiModelId, "veo-3.1-fast");
   assert.equal(endpointCompatible({ model_name: "veo-3.1-fast", supported_endpoint_types: ["openai", "gemini"] }), true);

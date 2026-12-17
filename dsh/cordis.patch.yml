@@ -1,4 +1,4 @@
 # Added to the DeepSeek Harness profile when this package is installed as a plugin.
 - insert:
-    - id: 58api-video-studio
-      name: 58api-video-studio
+    - id: 24hapi-video-studio
+      name: 24hapi-video-studio

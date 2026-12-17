@@ -1,9 +1,9 @@
 [CmdletBinding()]
 param(
-    [string]$BaseUrl = 'https://58api.net'
+    [string]$BaseUrl = 'https://api.24hapi.com'
 )
 
-$secureToken = Read-Host -Prompt '输入 58API 个人访问令牌（输入内容会隐藏）' -AsSecureString
+$secureToken = Read-Host -Prompt '输入 24HAPI 个人访问令牌（输入内容会隐藏）' -AsSecureString
 if ($secureToken.Length -eq 0) {
     throw '未输入访问令牌，配置未改变。'
 }
@@ -22,12 +22,12 @@ try {
     }
 
     [Environment]::SetEnvironmentVariable(
-        'API58_VIDEO_STUDIO_ACCESS_TOKEN',
+        'API24H_VIDEO_STUDIO_ACCESS_TOKEN',
         $plainToken,
         [EnvironmentVariableTarget]::User
     )
     [Environment]::SetEnvironmentVariable(
-        'API58_VIDEO_STUDIO_USER_ID',
+        'API24H_VIDEO_STUDIO_USER_ID',
         [string]$response.data.id,
         [EnvironmentVariableTarget]::User
     )

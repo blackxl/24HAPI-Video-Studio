@@ -1,12 +1,12 @@
-# 58API 账户、模型目录与生成 API 速查
+# 24HAPI 账户、模型目录与生成 API 速查
 
-来源：[58API 视频 API 完整调用规范](https://58api.net/zh/docs/api/video/video-api-standard/)（2026-09-17 核对，含 2026-09-15 任务迁移说明）及当日鉴权模型目录。服务端的任务插件由 NewAPI 管理；客户端仍使用公开 `/v1/videos`，不要直接调用内部插件端点或上游模型。
+来源：[24HAPI 视频 API 完整调用规范](https://24hapi.com/zh/docs/api/video/video-api-standard/)（2026-09-17 核对，含 2026-09-15 任务迁移说明）及当日鉴权模型目录。服务端的任务插件由 NewAPI 管理；客户端仍使用公开 `/v1/videos`，不要直接调用内部插件端点或上游模型。
 
 ## 基本信息
 
 | 项目 | 值 |
 |---|---|
-| Base URL | `https://58api.net` |
+| Base URL | `https://24hapi.com` |
 | 视频模型名 | 不硬编码；从已鉴权的 `GET /api/pricing` 实时读取，用户明确选择后保存精确模型 ID |
 | 提交任务 | `POST /v1/videos` |
 | 查询任务 | `GET /v1/videos/{id}` |
@@ -19,10 +19,10 @@ API Key 与个人访问令牌不得混用：
 
 | 凭据 | 创建位置 | 用途 |
 |---|---|---|
-| API Key | 58API「令牌」页（https://58api.net/console/token），建议 `auto` 分组 | `/v1/models` 与 `/v1/*` 生成调用 |
+| API Key | 24HAPI「令牌」页（https://24hapi.com/console/token），建议 `auto` 分组 | `/v1/models` 与 `/v1/*` 生成调用 |
 | 个人访问令牌 | “安全与访问 → 访问令牌 → 创建访问令牌” | `/api/*` 账户、目录、价格与状态查询 |
 
-访问令牌请求使用 `Authorization: Bearer <access-token>`；`New-Api-User` 可选，插件先调用 `/api/user/self` 自动识别用户 ID。推荐用户在受信任的 Codex 私人任务中把令牌直接交给 Agent，由 Agent 执行 `--set-access-token`、保存到权限受限的 `config.json` 并脱敏验证；验证通过后不得要求用户撤销或重新创建。用户不愿通过聊天提供时，Windows 可用 `--configure-access-token` 隐藏输入并保存到 `API58_VIDEO_STUDIO_ACCESS_TOKEN` 用户环境变量。生产环境已验证 `/api/pricing` 需要访问令牌，不能依赖匿名访问；`/api/ratio_config` 当前未启用。
+访问令牌请求使用 `Authorization: Bearer <access-token>`；`New-Api-User` 可选，插件先调用 `/api/user/self` 自动识别用户 ID。推荐用户在受信任的 Codex 私人任务中把令牌直接交给 Agent，由 Agent 执行 `--set-access-token`、保存到权限受限的 `config.json` 并脱敏验证；验证通过后不得要求用户撤销或重新创建。用户不愿通过聊天提供时，Windows 可用 `--configure-access-token` 隐藏输入并保存到 `API24H_VIDEO_STUDIO_ACCESS_TOKEN` 用户环境变量。生产环境已验证 `/api/pricing` 需要访问令牌，不能依赖匿名访问；`/api/ratio_config` 当前未启用。
 
 ### 强制预检与Key复用
 
@@ -33,7 +33,7 @@ node studio.mjs preflight --scope image --json
 node studio.mjs preflight --scope video --json
 ```
 
-API Key读取优先级：`API58_KEY` → `API58_VIDEO_STUDIO_API_KEY` → `~/.58api/video-studio.json` → 58API-image-gen 的 `~/.58api/image-gen.json` → 可选位置 `~/.codex/58api-image-gen-config.json`。`API58_CONFIG_DIR` 可改 `~/.58api` 目录。不读取 88API、Seedance 或其它站点插件的配置。预检只输出来源、脱敏值和有效性。图片任务只需要API Key；个人访问令牌仅用于账户、价格和视频目录查询。
+API Key读取优先级：`API24H_KEY` → `API24H_VIDEO_STUDIO_API_KEY` → `~/.24hapi/video-studio.json` → 24HAPI-image-gen 的 `~/.24hapi/image-gen.json` → 可选位置 `~/.codex/24hapi-image-gen-config.json`。`API24H_CONFIG_DIR` 可改 `~/.24hapi` 目录。不读取 88API、Seedance 或其它站点插件的配置。预检只输出来源、脱敏值和有效性。图片任务只需要API Key；个人访问令牌仅用于账户、价格和视频目录查询。
 
 | 接口 | 用途 | 关键字段 |
 |---|---|---|
@@ -72,30 +72,30 @@ API Key读取优先级：`API58_KEY` → `API58_VIDEO_STUDIO_API_KEY` → `~/.58
 
 ### 本地图片与公网素材
 
-非 Veo 模型的 `--image`、`--identity-image`、`--first-frame` 和 `--last-frame` 支持本地图片。CLI 在正式生成前用 `/v1/media/uploads` 申请凭证（真实字节数、MIME、SHA-256 Base64URL），再用短期凭证 PUT 到 `assets.58api.net`，最终只把 HTTPS URL 放进生成请求。上传地址不接收 API Key；`--dry-run` 只列本地路径占位，不上传、不生成。Veo 图片转换为 Base64，远程图片会先匿名下载。
+非 Veo 模型的 `--image`、`--identity-image`、`--first-frame` 和 `--last-frame` 支持本地图片。CLI 在正式生成前用 `/v1/media/uploads` 申请凭证（真实字节数、MIME、SHA-256 Base64URL），再用短期凭证 PUT 到 `assets.24hapi.com`，最终只把 HTTPS URL 放进生成请求。上传地址不接收 API Key；`--dry-run` 只列本地路径占位，不上传、不生成。Veo 图片转换为 Base64，远程图片会先匿名下载。
 
 视频/音频参考目前仍由 `--video-url` / `--audio-url` 接收匿名可下载的公网 HTTPS 直链；不能传本地路径、HTTP 或 Data URL。素材格式、时长和文件大小还要符合所选模型限制，成功上传不能增加模型能力。上传素材及站内归档结果通常保存 30 天，官方结果地址按来源有效期处理。
 
 ## 生图模型（关键帧 / 锚定图，gpt-image 家族）
 
-Image2 行保留 2026-08 实测记录；两个 Image 2.5 模型 ID 和 Images API 端点于 2026-09-10 从 58API 实时目录核实。2.5 沿用插件 2K 预设，不代表上游分辨率上限，尚未做付费出图实测。
+Image2 行保留 2026-08 实测记录；两个 Image 2.5 模型 ID 和 Images API 端点于 2026-09-10 从 24HAPI 实时目录核实。2.5 沿用插件 2K 预设，不代表上游分辨率上限，尚未做付费出图实测。
 
 | 别名 | 模型 id | 端点/返回 | 输出预设或既有实测 | 用途 |
 |---|---|---|---|---|
 | （**默认**）`2`/`image2`/`gpt`/`gpt2` | `gpt-image-2` | `/v1/images/generations`（`--ref` 时 `/v1/images/edits` multipart） / **url PNG** | **稳定 2K 档**：16:9≈2048×1152、2:3=1360×2048、方图 2048² | 默认出图主力，不写 `--model` 即用它；出图稳、**支持 `--ref` 垫图/锁角色/锁产品**；newapi 网关对该模型自带兜底 |
-| `4k`/`gpt-image-2-4k`（显式请求） | `gpt-image-2-4k` | `/v1/images/generations` / **url**（Adobe Firefly S3，OpenAI 上游） | **16:9=3840×2160 真 4K UHD**；方图约 2880² | 仅在 `--model 4k`/`gpt-image-2-4k` 显式请求时用（海报级高清）。**58api 侧该渠道时有时无**（断渠道回 `500 … 可用渠道不存在`），**断渠道直接报错、不自动回退** |
+| `4k`/`gpt-image-2-4k`（显式请求） | `gpt-image-2-4k` | `/v1/images/generations` / **url**（Adobe Firefly S3，OpenAI 上游） | **16:9=3840×2160 真 4K UHD**；方图约 2880² | 仅在 `--model 4k`/`gpt-image-2-4k` 显式请求时用（海报级高清）。**24hapi 侧该渠道时有时无**（断渠道回 `500 … 可用渠道不存在`），**断渠道直接报错、不自动回退** |
 | 精确 ID | `gpt-image-2.5-flare` | `/v1/images/generations` / `/v1/images/edits` | 插件 2K 预设 | 显式选择 Image 2.5 Flare |
 | 精确 ID | `gpt-image-2.5-sunburst` | `/v1/images/generations` / `/v1/images/edits` | 插件 2K 预设 | 显式选择 Image 2.5 Sunburst |
 
 - 命令：`node studio.mjs image --prompt "..." [--prompt "..." ...] [--aspect 16:9] [--n 1-4] [--concurrency 1-10] [--model gpt-image-2-4k] [--identity-ref 授权真人原照片] [--ref 场景/产品参考图 ...]`
-- **批量并发出图**：可重复 `--prompt` 出多张不同图，或 `--n` 每个提示词出几张；**总量 = 提示词数 × n**，交给并发池并行跑（`--concurrency` 默认 3、上限 10）。**并发结构抄自 `58api-image-gen`**（`MAX_CONCURRENCY=10`、默认 `concurrency=3`）：`N` 个 dispatcher 从共享游标拉任务，`Promise.all(Array.from({length:N}, dispatcher))`，跑完一个立刻拉下一个；单 key 场景已裁掉参考插件的多 worker/粘性分组。**每张都是独立单图请求**（不用服务端 `n` 批量），各自独立请求与重试（瞬时抖动同模型快速重试 1 次），单张失败/存盘异常不炸整批；输出文件名 `keyframe_<批次时间戳>_<槽位序号>.png`。默认并发保守（3），是为了别把单 key 的上游打到熔断（429/circuit breaker）；批量越大越要留意上游容量。
-- **默认 `gpt-image-2`**（不写 `--model` 即用它，稳定 2K）。**插件不再自建兜底链**——newapi 网关对 `gpt-image-2` 已自带兜底。要海报级更高清再显式 `--model gpt-image-2-4k`（16:9 真 4K UHD 3840×2160）；但该 4K 渠道在 58api 侧时有时无、断渠道会直接报 `500 … 可用渠道不存在`，**不自动回退**（交用户决定重试或降级回默认 2K）。
+- **批量并发出图**：可重复 `--prompt` 出多张不同图，或 `--n` 每个提示词出几张；**总量 = 提示词数 × n**，交给并发池并行跑（`--concurrency` 默认 3、上限 10）。**并发结构抄自 `24hapi-image-gen`**（`MAX_CONCURRENCY=10`、默认 `concurrency=3`）：`N` 个 dispatcher 从共享游标拉任务，`Promise.all(Array.from({length:N}, dispatcher))`，跑完一个立刻拉下一个；单 key 场景已裁掉参考插件的多 worker/粘性分组。**每张都是独立单图请求**（不用服务端 `n` 批量），各自独立请求与重试（瞬时抖动同模型快速重试 1 次），单张失败/存盘异常不炸整批；输出文件名 `keyframe_<批次时间戳>_<槽位序号>.png`。默认并发保守（3），是为了别把单 key 的上游打到熔断（429/circuit breaker）；批量越大越要留意上游容量。
+- **默认 `gpt-image-2`**（不写 `--model` 即用它，稳定 2K）。**插件不再自建兜底链**——newapi 网关对 `gpt-image-2` 已自带兜底。要海报级更高清再显式 `--model gpt-image-2-4k`（16:9 真 4K UHD 3840×2160）；但该 4K 渠道在 24hapi 侧时有时无、断渠道会直接报 `500 … 可用渠道不存在`，**不自动回退**（交用户决定重试或降级回默认 2K）。
 - **两档都走 Images API**（`/v1/images/*`，OpenAI 协议，别再混 chat 端点）：文生图 `POST /v1/images/generations`；带 `--ref` 的垫图/改图 `POST /v1/images/edits`（multipart，字段 `image[]` 可多次）。返回解析兼容 `b64_json`/`base64`/`image.b64_json`/`url`。
-- **上游熔断/容量类报错**（`circuit breaker` / `temporarily suspended` / `no active tokens` / `可用渠道不存在`）是 58api 上游容量/渠道问题，**非 Key/提示词/模型名问题**，失败调用不产图不计费；默认 `gpt-image-2` 由 newapi 网关侧兜底，插件只对**瞬时抖动同模型重试 1 次**；若显式用 `gpt-image-2-4k` 撞上断渠道则**直接报错**（稍后重试、或降级回默认 2K），也可前往 https://58api.net 后台联系客服。
+- **上游熔断/容量类报错**（`circuit breaker` / `temporarily suspended` / `no active tokens` / `可用渠道不存在`）是 24hapi 上游容量/渠道问题，**非 Key/提示词/模型名问题**，失败调用不产图不计费；默认 `gpt-image-2` 由 newapi 网关侧兜底，插件只对**瞬时抖动同模型重试 1 次**；若显式用 `gpt-image-2-4k` 撞上断渠道则**直接报错**（稍后重试、或降级回默认 2K），也可前往 https://24hapi.com 后台联系客服。
 - **生图错误按类型分流**（`classifyImgError`，判定口径同参考插件）：① **确定性错误**（401/无权限、内容审核/nsfw、`model_not_found`/端点不匹配、400 参数）→ **立即停并对症诊断**，换模型/重试都无用；② **熔断/容量/断渠道** → 报错并提示（默认 image2 由网关兜底；4K 断渠道交用户决定重试/降级）；③ **瞬时抖动**（fetch failed / timeout / socket hang up / 502/504）→ **同模型快速重试 1 次**，再不行报错。
 - **不满意画面内容或参考还原度**：手动 `--ref <首图>` 垫图重出（锁角色/产品一致性），或 `--model gpt-image-2-4k` 换更高清档重试——每次成功后 CLI 也会提示这一点。
 - **参考图生图（img2img / 垫图）**：任意个 `--ref <本地图>` → `POST /v1/images/edits`（multipart，字段 `image[]` 可多次）。实测：喂一张产品/角色图 + 提示词，能保留主体形态换场景/换光——**功能三保「产品外观/人物身份一致」的首选**（`gpt-image-2` 实测 2MB PNG 垫图稳定）。
-- 尺寸：`gpt-image-2-4k` 用 4K 像素尺寸表（16:9→**3840×2160**、4:3→3264×2448、3:4→2448×3264、1:1→2880²，均 ≤ 后端最长边上限 3840）；`gpt-image-2` 用 2K 像素尺寸表（16:9≈2048×1152、2:3=1360×2048、1:1=2048²）。**尺寸表 = `58api-image-gen` 的 `SIZE_MATRIX`（2K/4K 逐档一致，4K 不是把 2K 翻倍——翻倍会超 3840 最长边被上游拒）**；提示词尾部追加"画幅约束"后缀（`请严格按照 W:H … 画幅生成…`）压稳比例；参考图走 multipart `image[]`。
+- 尺寸：`gpt-image-2-4k` 用 4K 像素尺寸表（16:9→**3840×2160**、4:3→3264×2448、3:4→2448×3264、1:1→2880²，均 ≤ 后端最长边上限 3840）；`gpt-image-2` 用 2K 像素尺寸表（16:9≈2048×1152、2:3=1360×2048、1:1=2048²）。**尺寸表 = `24hapi-image-gen` 的 `SIZE_MATRIX`（2K/4K 逐档一致，4K 不是把 2K 翻倍——翻倍会超 3840 最长边被上游拒）**；提示词尾部追加"画幅约束"后缀（`请严格按照 W:H … 画幅生成…`）压稳比例；参考图走 multipart `image[]`。
 - 计费按 token（`usage.output_tokens` 的 image_tokens）——**批量出锚定图前先 1 张试方向**。
 
 ### 授权真人身份直传
@@ -108,7 +108,7 @@ Image2 行保留 2026-08 实测记录；两个 Image 2.5 模型 ID 和 Images AP
 
 ## 音频拆解（反推功能⑦：无专用 STT → 走 Gemini 多模态，2026-08 实测）
 
-反推要读台词/BGM/音效，但 **58api 当前没有可用的专用 STT 转写渠道**：`POST /v1/audio/transcriptions` 端点在、但 `whisper-1` / `whisper-large-v3` / `gpt-4o-transcribe` / `gpt-4o-mini-transcribe` / `sensevoice-v1` / `qwen3-asr-flash` 实测全回 `503 model_not_found · No available channel … under group auto`；`gemini-3.1-tts` 拿去转写回 `Vertex AI only supports audio speech requests`（只能合成）。`/v1/models` 里唯一音频相关就是 `gemini-3.1-tts`（TTS）。
+反推要读台词/BGM/音效，但 **24hapi 当前没有可用的专用 STT 转写渠道**：`POST /v1/audio/transcriptions` 端点在、但 `whisper-1` / `whisper-large-v3` / `gpt-4o-transcribe` / `gpt-4o-mini-transcribe` / `sensevoice-v1` / `qwen3-asr-flash` 实测全回 `503 model_not_found · No available channel … under group auto`；`gemini-3.1-tts` 拿去转写回 `Vertex AI only supports audio speech requests`（只能合成）。`/v1/models` 里唯一音频相关就是 `gemini-3.1-tts`（TTS）。
 
 **可用路径 = Gemini 多模态**（`POST /v1/chat/completions`，`content[]` 放 `input_audio`）：插件默认 `gemini-3.7-flash`。一次拆出台词转写、BGM 风格描述和音效时间轴。
 
@@ -119,12 +119,12 @@ Image2 行保留 2026-08 实测记录；两个 Image 2.5 模型 ID 和 Images AP
 ```
 
 - CLI：`audio --video <片> [--audio 文件] [--start/--end 秒] [--model gemini-3.7-flash] [--separate]`（`--separate` 走本地 Demucs 分人声/伴奏供人耳核对，缺依赖自动降级）。
-- **局限**：时间戳是**模型估算、非帧级精准**；要词级精准需等 58api 挂上 whisper 渠道（届时 `--model whisper-1` 可改走 `/v1/audio/transcriptions`）。
+- **局限**：时间戳是**模型估算、非帧级精准**；要词级精准需等 24hapi 挂上 whisper 渠道（届时 `--model whisper-1` 可改走 `/v1/audio/transcriptions`）。
 - **合规**：BGM 只描述、不逐字转录歌词、不提取原曲（版权）；转写仅用于反推分析。
 
 ## Seedance 2.5 能力说明
 
-Seedance 官方版和 SD2.5 销售型号都要按当前目录及上方标准协议提交。单段最长 30 秒，分辨率由具体型号决定；只有 SD2.5 明确支持音频开关。旧 `content[].role`、`omni_reference_task_type`、“视频参考必须搭配图片”等 2026-08 记录不是当前插件任务的请求契约。Ark 原生文档仅用于理解能力，不可直接作为 58API 请求体，也不能凭历史试验承诺 edit/extend 或失败退款。
+Seedance 官方版和 SD2.5 销售型号都要按当前目录及上方标准协议提交。单段最长 30 秒，分辨率由具体型号决定；只有 SD2.5 明确支持音频开关。旧 `content[].role`、`omni_reference_task_type`、“视频参考必须搭配图片”等 2026-08 记录不是当前插件任务的请求契约。Ark 原生文档仅用于理解能力，不可直接作为 24HAPI 请求体，也不能凭历史试验承诺 edit/extend 或失败退款。
 
 ## 任务生命周期
 
@@ -147,7 +147,7 @@ Seedance 官方版和 SD2.5 销售型号都要按当前目录及上方标准协�
 | model_not_found | 模型名不对，或 Key 分组无视频模型权限（需 auto 分组或含视频分组） |
 | content moderated (nsfw) | 内容审核未通过：调整提示词/参考素材后重交 |
 | 参考素材 403 | 素材 URL 服务器无法直连：换可匿名下载的 HTTPS 地址；本地图片由 CLI 上传，Veo 按专用 Base64 模式处理 |
-| no active tokens available / 任务超时 / turnstile_required | **58api 上游（即梦）令牌池暂时耗尽或触发人机验证——非本插件问题**。失败任务自动退款；生图接口通常仍可用（可先做设定图）。稍后用**新子目录**重试，切勿短时间连刷（每次失败虽退款，但会加剧上游拥塞） |
+| no active tokens available / 任务超时 / turnstile_required | **24hapi 上游（即梦）令牌池暂时耗尽或触发人机验证——非本插件问题**。失败任务自动退款；生图接口通常仍可用（可先做设定图）。稍后用**新子目录**重试，切勿短时间连刷（每次失败虽退款，但会加剧上游拥塞） |
 | 进度长时间不动 | 上游分阶段更新，保持 10–15 秒轮询等最终状态 |
 
 ## 官方提示词建议

@@ -1,23 +1,23 @@
-# 58API-Video-Studio
+# 24HAPI-Video-Studio
 
-**一个插件调用 [58API](https://58api.net/) 的全部视频模型。** 实时读取当前视频模型、价格、能力与可用状态，由你选择模型后生成单条短片或 TVC/广告片，还能反推参考视频、整理可复刻工程包。
+**一个插件调用 [24HAPI](https://24hapi.com/) 的全部视频模型。** 实时读取当前视频模型、价格、能力与可用状态，由你选择模型后生成单条短片或 TVC/广告片，还能反推参考视频、整理可复刻工程包。
 
 支持 **Claude Code、Codex、ZCode、DeepSeek Harness、Trae**，以及 Cursor、Cline、Gemini CLI 等能读 `SKILL.md` 技能、能运行本机 Node.js 18+ 的客户端。
 
 首次使用配置两个彼此独立的凭据：生成用 **API Key**，账户/价格查询用**个人访问令牌**。两项凭据都可以在受信任的 Agent 会话中直接交给 Agent 一键配置；个人访问令牌同时保留本机隐藏输入方式。插件不会替你擅自决定视频模型。
 
-> 🖼 **要做关键帧、产品图？** 姊妹插件 [58API-Image-Gen](https://github.com/blackxl/58API-image-gen) 一个插件调用 58API 全部生图模型，和本插件共用同一个 58API Key、支持同样的客户端。
+> 🖼 **要做关键帧、产品图？** 姊妹插件 [24HAPI-Image-Gen](https://github.com/blackxl/24HAPI-image-gen) 一个插件调用 24HAPI 全部生图模型，和本插件共用同一个 24HAPI Key、支持同样的客户端。
 
 ## 安装
 
 | 客户端 | 安装方式 |
 | --- | --- |
-| Claude Code | 在对话里输入 `/plugin marketplace add blackxl/58API-Video-Studio`，再输入 `/plugin install 58api-video-studio@58api-video-plugins` |
-| Codex | 终端运行 `codex plugin marketplace add blackxl/58API-Video-Studio`，然后在插件列表里安装 **58API-Video-Studio** |
-| ZCode | **设置 → Plugins → Create → Add marketplace**，填入 `blackxl/58API-Video-Studio`，然后安装 **58API-Video-Studio** |
-| DeepSeek Harness | 打开「添加插件」，填入 `github:blackxl/58API-Video-Studio`，点「安装」；装完完全退出并重新打开 DSH，然后新开对话 |
-| Trae | 终端运行 `npx skills add blackxl/58API-Video-Studio -g -a trae -y`（装到 `~/.trae/skills/`），然后新开对话 |
-| 其它客户端 | 把 [`plugins/58api-video-studio/skills/58api-video-studio/`](plugins/58api-video-studio/skills/58api-video-studio/) 整个文件夹复制到客户端的技能目录（见下方） |
+| Claude Code | 在对话里输入 `/plugin marketplace add blackxl/24HAPI-Video-Studio`，再输入 `/plugin install 24hapi-video-studio@24hapi-video-plugins` |
+| Codex | 终端运行 `codex plugin marketplace add blackxl/24HAPI-Video-Studio`，然后在插件列表里安装 **24HAPI-Video-Studio** |
+| ZCode | **设置 → Plugins → Create → Add marketplace**，填入 `blackxl/24HAPI-Video-Studio`，然后安装 **24HAPI-Video-Studio** |
+| DeepSeek Harness | 打开「添加插件」，填入 `github:blackxl/24HAPI-Video-Studio`，点「安装」；装完完全退出并重新打开 DSH，然后新开对话 |
+| Trae | 终端运行 `npx skills add blackxl/24HAPI-Video-Studio -g -a trae -y`（装到 `~/.trae/skills/`），然后新开对话 |
+| 其它客户端 | 把 [`plugins/24hapi-video-studio/skills/24hapi-video-studio/`](plugins/24hapi-video-studio/skills/24hapi-video-studio/) 整个文件夹复制到客户端的技能目录（见下方） |
 
 <details>
 <summary>其它客户端的技能目录</summary>
@@ -30,16 +30,16 @@
 | Cline | `~/.cline/skills/` |
 | ZCode（不用插件时） | `~/.zcode/skills/` |
 
-复制后保持文件夹名为 `58api-video-studio`，新开对话让客户端重新加载技能。DeepSeek Harness 两种方式选一种即可；两种都装了时，用插件装的那份。
+复制后保持文件夹名为 `24hapi-video-studio`，新开对话让客户端重新加载技能。DeepSeek Harness 两种方式选一种即可；两种都装了时，用插件装的那份。
 
 </details>
 
 ## 升级
 
-- **Claude Code**：终端运行 `claude plugin marketplace update 58api-video-plugins` 和 `claude plugin update 58api-video-studio@58api-video-plugins`，然后新开对话。
-- **Codex**：`codex plugin marketplace upgrade 58api-video-plugins`，然后新建任务。
-- **ZCode**：在插件设置里刷新市场并更新 **58API-Video-Studio**。
-- **DeepSeek Harness**：暂不支持插件自动更新。在插件设置里卸载 **58API-Video-Studio**，再按安装步骤重新添加；重新添加后完全退出并重新打开 DSH（托盘里的也要退出），然后新开对话。
+- **Claude Code**：终端运行 `claude plugin marketplace update 24hapi-video-plugins` 和 `claude plugin update 24hapi-video-studio@24hapi-video-plugins`，然后新开对话。
+- **Codex**：`codex plugin marketplace upgrade 24hapi-video-plugins`，然后新建任务。
+- **ZCode**：在插件设置里刷新市场并更新 **24HAPI-Video-Studio**。
+- **DeepSeek Harness**：暂不支持插件自动更新。在插件设置里卸载 **24HAPI-Video-Studio**，再按安装步骤重新添加；重新添加后完全退出并重新打开 DSH（托盘里的也要退出），然后新开对话。
 - **Trae**：终端运行 `npx skills update -g -y`；手动复制安装的，用新版技能文件夹覆盖旧的。然后新开对话。
 - **其它客户端**：用新版技能文件夹覆盖旧的。
 
@@ -71,7 +71,7 @@
 
 ## 内置能力
 
-- 🎬 动态视频目录与模型适配：从 `/api/pricing` 获取当前视频模型、价格和能力，再按各模型的 58API 规范选择提交模型名、端点和请求参数，并与 `/api/user/models`、`/v1/models` 交叉验证
+- 🎬 动态视频目录与模型适配：从 `/api/pricing` 获取当前视频模型、价格和能力，再按各模型的 24HAPI 规范选择提交模型名、端点和请求参数，并与 `/api/user/models`、`/v1/models` 交叉验证
 - 💰 账户与计费：只读查询余额，按实时计价单位显示单价，并在付费提交前计算本次估算金额
 - 🎧 `gemini-3.7-flash`：默认用于视频音频反推，一次拆出台词、BGM 和音效时间线
 - 🖼 gpt-image-2 / gpt-image-2-4k / gpt-image-2.5-flare / gpt-image-2.5-sunburst 生图：关键帧预审、人物/产品/场景锚定图（跨段一致性）
@@ -84,28 +84,28 @@
 
 图片生成默认使用 `gpt-image-2`。明确点名时可传 `--model gpt-image-2.5-flare` 或 `--model gpt-image-2.5-sunburst`；两个新模型使用插件 2K 预设，不代表上游仅支持 2K。用户未指定其它模型而明确要求4K时使用 `gpt-image-2-4k`；只有明确点名 Nano Banana/Gemini 时才转到 Gemini 图片插件。
 
-插件在询问凭据前会运行程序级 `preflight`。它能识别本插件自己的配置，也会复用本机 [58API-Image-Gen](https://github.com/blackxl/58API-image-gen)（`~/.58api/image-gen.json`，以及可选的 `~/.codex/58api-image-gen-config.json`）已保存的 58API Key；预检显示有效时不会重复索要。插件不会读取 88API 或其他站点插件保存的 Key。
+插件在询问凭据前会运行程序级 `preflight`。它能识别本插件自己的配置，也会复用本机 [24HAPI-Image-Gen](https://github.com/blackxl/24HAPI-image-gen)（`~/.24hapi/image-gen.json`，以及可选的 `~/.codex/24hapi-image-gen-config.json`）已保存的 24HAPI Key；预检显示有效时不会重复索要。插件不会读取 88API 或其他站点插件保存的 Key。
 
 ## 环境要求
 
 - 能读 `SKILL.md` 技能、能运行本机命令的 Agent 客户端（见上方“安装”）+ Node.js 18+
 - ffmpeg（反推与拼接需要）
-- 一个 58api.net API Key（建议 `auto` 分组，用于生成）
-- 一个 58api.net 个人访问令牌（用于只读查询余额、价格、能力和状态）
+- 一个 24hapi.com API Key（建议 `auto` 分组，用于生成）
+- 一个 24hapi.com 个人访问令牌（用于只读查询余额、价格、能力和状态）
 
-## 创建并配置 58API 凭据
+## 创建并配置 24HAPI 凭据
 
 ### 1. 注册并登录
 
-打开 [58api.net](https://58api.net/) 注册账号并登录。
+打开 [24hapi.com](https://24hapi.com/) 注册账号并登录。
 
 ### 2. 创建生成 API Key
 
-登录 [58api.net](https://58api.net/)，在「令牌」页面（[控制台令牌页](https://58api.net/console/token)）新建一个令牌。名称可以自定义（例如 `Video Studio`），分组建议选择 `auto`（自动分组），以便同时调用视频模型和 Image-2 关键帧模型。一个 Key 就够，并发由 58API 自动分配。
+登录 [24hapi.com](https://24hapi.com/)，在「令牌」页面（[控制台令牌页](https://24hapi.com/console/token)）新建一个令牌。名称可以自定义（例如 `Video Studio`），分组建议选择 `auto`（自动分组），以便同时调用视频模型和 Image-2 关键帧模型。一个 Key 就够，并发由 24HAPI 自动分配。
 
 ### 3. 创建个人访问令牌
 
-登录 58API 控制台，进入左侧 **「安全与访问 → 访问令牌」**（令牌页：https://58api.net/console/token），点击 **「创建访问令牌」**，权限只勾选「查看」类即可。该令牌用于 `/api/*` 账户接口，与生成 API Key 不同；插件会通过 `/api/user/self` 自动识别用户 ID。
+登录 24HAPI 控制台，进入左侧 **「安全与访问 → 访问令牌」**（令牌页：https://24hapi.com/console/token），点击 **「创建访问令牌」**，权限只勾选「查看」类即可。该令牌用于 `/api/*` 账户接口，与生成 API Key 不同；插件会通过 `/api/user/self` 自动识别用户 ID。
 
 ### 4. 复制两项凭据
 
@@ -113,9 +113,9 @@
 
 ### 5. 让 Agent 一键配置（推荐）
 
-安装插件后直接向 **58API-Video-Studio** 描述视频需求。Agent 会先介绍插件用法并检查两项凭据。**推荐把 API Key 和个人访问令牌直接交给当前受信任会话中的 Agent**，它会自动保存、脱敏验证、查询余额并显示实时模型列表；验证通过后不会要求撤销或重新创建凭据。你不愿在聊天中发送个人访问令牌时，再改用隐藏输入助手。
+安装插件后直接向 **24HAPI-Video-Studio** 描述视频需求。Agent 会先介绍插件用法并检查两项凭据。**推荐把 API Key 和个人访问令牌直接交给当前受信任会话中的 Agent**，它会自动保存、脱敏验证、查询余额并显示实时模型列表；验证通过后不会要求撤销或重新创建凭据。你不愿在聊天中发送个人访问令牌时，再改用隐藏输入助手。
 
-聊天配置的 API Key、个人访问令牌与模型选择保存在本机权限受限的 `~/.58api/video-studio.json`（和 58API-Image-Gen 同一个文件夹，本机所有客户端共用）。插件不会读取 88API 或其他站点插件保存的 Key。不想把 API Key 发进对话，也可以设置环境变量 `API58_KEY`。隐藏输入方式则把访问令牌保存到 `API58_VIDEO_STUDIO_ACCESS_TOKEN` Windows 用户环境变量。Agent 不会在回复中显示完整凭据；账户、目录和自检不会发起付费生成。
+聊天配置的 API Key、个人访问令牌与模型选择保存在本机权限受限的 `~/.24hapi/video-studio.json`（和 24HAPI-Image-Gen 同一个文件夹，本机所有客户端共用）。插件不会读取 88API 或其他站点插件保存的 Key。不想把 API Key 发进对话，也可以设置环境变量 `API24H_KEY`。隐藏输入方式则把访问令牌保存到 `API24H_VIDEO_STUDIO_ACCESS_TOKEN` Windows 用户环境变量。Agent 不会在回复中显示完整凭据；账户、目录和自检不会发起付费生成。
 
 > 仅在自己信任的 Agent 会话中提供凭据，不要把 API Key 或个人访问令牌发布到 GitHub Issue、公开聊天、仓库文件或截图中。
 
@@ -123,17 +123,17 @@
 <summary>高级用户：手动配置命令</summary>
 
 ```powershell
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --set-key "<YOUR_58API_KEY>"
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --set-access-token "<YOUR_58API_ACCESS_TOKEN>"
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --configure-access-token
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs intro
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs preflight --scope image --json
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs account
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs models
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --set-video-model "<EXACT_MODEL_ID>"
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --get-config
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --self-test
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --caps
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs --set-key "<YOUR_24HAPI_KEY>"
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs --set-access-token "<YOUR_24HAPI_ACCESS_TOKEN>"
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs --configure-access-token
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs intro
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs preflight --scope image --json
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs account
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs models
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs --set-video-model "<EXACT_MODEL_ID>"
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs --get-config
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs --self-test
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs --caps
 ```
 
 </details>
@@ -143,27 +143,27 @@ node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --c
 1. 按上方“安装”在你的客户端里装好插件，新开对话。
 2. 直接描述视频需求；按 Agent 提示配置 API Key 和个人访问令牌。
 3. 从实时列表中明确选择视频模型。
-4. 直接说人话（Codex 里可以用 `@58API-Video-Studio` 点名插件，其它客户端直接描述需求即可）：
+4. 直接说人话（Codex 里可以用 `@24HAPI-Video-Studio` 点名插件，其它客户端直接描述需求即可）：
 
 ```text
-@58API-Video-Studio 做一个 45 秒的竖屏治愈短片：雨夜女孩把流浪猫带回家。
-@58API-Video-Studio 反推这条视频的提示词：D:\videos\ref.mp4
-@58API-Video-Studio 给我这条视频的复刻工程包，我想换成我自己的产品：D:\videos\hot.mp4
+@24HAPI-Video-Studio 做一个 45 秒的竖屏治愈短片：雨夜女孩把流浪猫带回家。
+@24HAPI-Video-Studio 反推这条视频的提示词：D:\videos\ref.mp4
+@24HAPI-Video-Studio 给我这条视频的复刻工程包，我想换成我自己的产品：D:\videos\hot.mp4
 ```
 
 ## CLI 直接使用（可选）
 
 ```powershell
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs account --json
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs models --json
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs --set-video-model "Seedance-2.5-720p官方版"
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs video --prompt "雨夜东京街头，银色跑车驶过，霓虹倒影，电影级跟拍" --duration 10 --ratio 16:9
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs video --prompt "..." --image product.jpg --require-image --duration 8 --dry-run
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs video --prompt "..." --identity-image person.jpg --first-frame opening.png --duration 8 --dry-run
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs status --task task_xxx --wait
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs image --prompt "产品关键帧…" --aspect 16:9
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs image --prompt "人物关键帧…" --identity-ref person.jpg --ref scene.jpg --aspect 16:9 --dry-run
-node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs concat --dir 58api-video-projects/demo/segments --out final.mp4
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs account --json
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs models --json
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs --set-video-model "Seedance-2.5-720p官方版"
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs video --prompt "雨夜东京街头，银色跑车驶过，霓虹倒影，电影级跟拍" --duration 10 --ratio 16:9
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs video --prompt "..." --image product.jpg --require-image --duration 8 --dry-run
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs video --prompt "..." --identity-image person.jpg --first-frame opening.png --duration 8 --dry-run
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs status --task task_xxx --wait
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs image --prompt "产品关键帧…" --aspect 16:9
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs image --prompt "人物关键帧…" --identity-ref person.jpg --ref scene.jpg --aspect 16:9 --dry-run
+node plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs concat --dir 24hapi-video-projects/demo/segments --out final.mp4
 ```
 
 ## 边界说明
@@ -179,13 +179,13 @@ node plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs con
 
 - 提示词方法论 references 改编自 [allenGKC/Seedance-2.5](https://github.com/allenGKC/Seedance-2.5)（MIT，见 THIRD-PARTY-LICENSE-seedance25os.txt）。
 - 反推与复刻方法论参考社区证据优先实践（fkyhdd、daihuo-fanpai 等项目的公开经验），正文为本项目重写。
-- 插件结构与姊妹插件 [blackxl/58API-image-gen](https://github.com/blackxl/58API-image-gen) 保持一致；接口规格来自 58api.net 官方文档。
+- 插件结构与姊妹插件 [blackxl/24HAPI-image-gen](https://github.com/blackxl/24HAPI-image-gen) 保持一致；接口规格来自 24hapi.com 官方文档。
 
 非 ByteDance / 即梦 / Dreamina 官方项目。
 
 ## 项目信息
 
 - 版本：`0.12.1`
-- GitHub：[blackxl/58API-Video-Studio](https://github.com/blackxl/58API-Video-Studio)
-- 插件名：`58api-video-studio@58api-video-plugins`（Claude Code、Codex、ZCode 相同）；DeepSeek Harness 插件包名 `58api-video-studio`
+- GitHub：[blackxl/24HAPI-Video-Studio](https://github.com/blackxl/24HAPI-Video-Studio)
+- 插件名：`24hapi-video-studio@24hapi-video-plugins`（Claude Code、Codex、ZCode 相同）；DeepSeek Harness 插件包名 `24hapi-video-studio`
 - 更新记录：[CHANGELOG.md](CHANGELOG.md)

@@ -5,4 +5,4 @@
 | 来源 | 许可证 | 用途 | 取用方式 |
 |---|---|---|---|
 | [allenGKC/Seedance-2.5](https://github.com/allenGKC/Seedance-2.5) | MIT | 提示词四层结构、长视频、参考图、排障方法论 | 改编，见 THIRD-PARTY-LICENSE-seedance25os.txt |
-| [blackxl/58API-image-gen](https://github.com/blackxl/58API-image-gen) | — | 插件目录结构参考 | 结构参考 |
+| [blackxl/24HAPI-image-gen](https://github.com/blackxl/24HAPI-image-gen) | — | 插件目录结构参考 | 结构参考 |

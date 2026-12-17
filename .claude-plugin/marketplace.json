@@ -1,21 +1,21 @@
 {
-  "name": "58api-video-plugins",
+  "name": "24hapi-video-plugins",
   "owner": {
-    "name": "58api.net",
-    "url": "https://58api.net/"
+    "name": "24hapi.com",
+    "url": "https://24hapi.com/"
   },
-  "description": "58API 视频插件市场（Claude Code / ZCode）",
+  "description": "24HAPI 视频插件市场（Claude Code / ZCode）",
   "plugins": [
     {
-      "name": "58api-video-studio",
-      "displayName": "58API-Video-Studio",
-      "source": "./plugins/58api-video-studio",
-      "description": "一个插件调用 58API 全部视频模型，一句话出短片和广告片，还能反推参考视频。适配 Claude、Codex、ZCode、DSH 等多种客户端！",
-      "icon": "https://raw.githubusercontent.com/blackxl/58API-Video-Studio/main/plugins/58api-video-studio/assets/plugin-logo.png",
-      "homepage": "https://58api.net/",
+      "name": "24hapi-video-studio",
+      "displayName": "24HAPI-Video-Studio",
+      "source": "./plugins/24hapi-video-studio",
+      "description": "一个插件调用 24HAPI 全部视频模型，一句话出短片和广告片，还能反推参考视频。适配 Claude、Codex、ZCode、DSH 等多种客户端！",
+      "icon": "https://raw.githubusercontent.com/blackxl/24HAPI-Video-Studio/main/plugins/24hapi-video-studio/assets/plugin-logo.png",
+      "homepage": "https://24hapi.com/",
       "author": {
-        "name": "58api.net",
-        "url": "https://58api.net/"
+        "name": "24hapi.com",
+        "url": "https://24hapi.com/"
       },
       "category": "productivity"
     }

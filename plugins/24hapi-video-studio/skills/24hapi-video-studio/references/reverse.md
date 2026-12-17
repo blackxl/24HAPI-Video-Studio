@@ -150,7 +150,7 @@ node "<SKILL_DIR>/scripts/studio.mjs" depth --video "<视频>" --mode auto --out
 
 ## ⑦ 音频拆解（audio 子命令：人声转写 + BGM描述 + 音效时间轴）
 
-**为什么单列一段**：画面只讲了一半故事——台词、音效、BGM 情绪承载另一半。58API 当前没有可用的专用 STT 渠道，所以默认走 **Gemini 3.7 Flash 多模态**，一条命令拆出三样：
+**为什么单列一段**：画面只讲了一半故事——台词、音效、BGM 情绪承载另一半。24HAPI 当前没有可用的专用 STT 渠道，所以默认走 **Gemini 3.7 Flash 多模态**，一条命令拆出三样：
 
 ```powershell
 node "<SKILL_DIR>/scripts/studio.mjs" audio --video "<视频>" --out "<project>/analysis/audio"
@@ -166,7 +166,7 @@ node "<SKILL_DIR>/scripts/studio.mjs" audio --video "<视频>" --out "<project>/
 - **【三】音效(SFX)时间轴**：可辨识音效（风声/爆破/脚步/金属撞击/低频 riser 等）按时间段列出。
 
 **读法与诚实边界**：
-- 时间戳是模型**估算、非帧级精准**（要词级精准得等 58api 挂上 whisper 渠道，那时 `audio` 可换 `--model whisper-1` 走转写端点）。
+- 时间戳是模型**估算、非帧级精准**（要词级精准得等 24hapi 挂上 whisper 渠道，那时 `audio` 可换 `--model whisper-1` 走转写端点）。
 - **画面出现某动作 ≠ 存在对应音效**——只认报告里"确认听到"的声音；模型听不清会自己标"不确定"，别替它补全，也别把画面脑补成音效。
 - 口播/台词最终仍**让用户确认或提供文案**；拿不准的台词保留"不确定"。
 - 把这份三段时间轴和 **②的切镜点**、**⑤的分镜**逐段对齐，音画就能对上（哪一拍的音效/情绪属于哪个镜头）。

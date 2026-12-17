@@ -1,28 +1,28 @@
 {
-  "name": "58api-video-studio",
+  "name": "24hapi-video-studio",
   "version": "0.12.1",
-  "description": "一个插件调用 58API 全部视频模型，一句话出短片和广告片，还能反推参考视频。适配 Claude、Codex、ZCode、DSH 等多种客户端！",
-  "icon": "plugins/58api-video-studio/assets/plugin-logo.png",
+  "description": "一个插件调用 24HAPI 全部视频模型，一句话出短片和广告片，还能反推参考视频。适配 Claude、Codex、ZCode、DSH 等多种客户端！",
+  "icon": "plugins/24hapi-video-studio/assets/plugin-logo.png",
   "keywords": [
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
-    "58api",
+    "24hapi",
     "video-generation",
     "seedance"
   ],
   "author": {
-    "name": "58api.net",
-    "url": "https://58api.net/"
+    "name": "24hapi.com",
+    "url": "https://24hapi.com/"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/blackxl/58API-Video-Studio.git"
+    "url": "git+https://github.com/blackxl/24HAPI-Video-Studio.git"
   },
-  "homepage": "https://github.com/blackxl/58API-Video-Studio#readme",
+  "homepage": "https://github.com/blackxl/24HAPI-Video-Studio#readme",
   "bugs": {
-    "url": "https://github.com/blackxl/58API-Video-Studio/issues"
+    "url": "https://github.com/blackxl/24HAPI-Video-Studio/issues"
   },
   "type": "module",
   "main": "./dsh/index.js",
@@ -34,8 +34,8 @@
   "files": [
     "dsh/",
     "locale/",
-    "plugins/58api-video-studio/skills/",
-    "plugins/58api-video-studio/assets/plugin-logo.png",
+    "plugins/24hapi-video-studio/skills/",
+    "plugins/24hapi-video-studio/assets/plugin-logo.png",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",

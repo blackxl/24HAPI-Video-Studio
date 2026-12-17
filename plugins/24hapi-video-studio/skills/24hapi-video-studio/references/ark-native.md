@@ -1,13 +1,13 @@
 # Seedance 2.5 官方能力全集（火山方舟 Ark）
 
-> 当前 58API 客户端协议以 [api.md](api.md) 为准。本文的 Ark `content[]`、role、编辑/延长字段不是 2026-09-15 后任务插件的公开提交格式，禁止直接透传或据此承诺支持。
+> 当前 24HAPI 客户端协议以 [api.md](api.md) 为准。本文的 Ark `content[]`、role、编辑/延长字段不是 2026-09-15 后任务插件的公开提交格式，禁止直接透传或据此承诺支持。
 
 > 来源：火山方舟官方文档 `ark.volcengine.com/docs/82379/2607688`（2026-08 抓取）。
-> **重要**：本插件从 **58api.net** 的实时目录读取视频模型。只有用户明确选择当前目录中的 Seedance 2.5 模型时才使用本文；请求仍走 58API `/v1/videos`。本文记录的是**字节官方 Ark 原生能力**（端点 `/api/v3/contents/generations/tasks`，模型 `doubao-seedance-2-5-260628`），二者不是同一套 API。
+> **重要**：本插件从 **24hapi.com** 的实时目录读取视频模型。只有用户明确选择当前目录中的 Seedance 2.5 模型时才使用本文；请求仍走 24HAPI `/v1/videos`。本文记录的是**字节官方 Ark 原生能力**（端点 `/api/v3/contents/generations/tasks`，模型 `doubao-seedance-2-5-260628`），二者不是同一套 API。
 > **透传实测结果（2026-08 三档实测，权威结论见 `api.md` 的实测矩阵）**：
-> - ✅ **58api 已透传**：中/英台词配音、声音语法、480p、首帧/首尾帧、视频参考、音频参考。
+> - ✅ **24hapi 已透传**：中/英台词配音、声音语法、480p、首帧/首尾帧、视频参考、音频参考。
 > - 🟡 **可用但不稳**：视频编辑 edit / 视频延长 extend（约 50% 成功率，需容错重试）。
-> - ❌ **58api 未透传（缩水）**：`output_format:mov`（回吐 mp4）、`watermark`（无水印）、对口型（台词仅配音、嘴不动）。
+> - ❌ **24hapi 未透传（缩水）**：`output_format:mov`（回吐 mp4）、`watermark`（无水印）、对口型（台词仅配音、嘴不动）。
 > - ❗ **硬约束**：视频/音频参考必须配 ≥1 图（无纯视频/纯音频参考）。
 >
 > 下方 Ark 原生规格供**直连 Ark**或理解模型上限时参考；**提示词层能力（声音语法、多语言、@素材职责）与后端无关，可直接用**。
@@ -20,7 +20,7 @@
 | 创建任务 | `POST /api/v3/contents/generations/tasks` |
 | 查询任务 | `GET /api/v3/contents/generations/tasks/{id}` |
 | 模型 ID | `doubao-seedance-2-5-260628` |
-| 鉴权 | `Authorization: Bearer $ARK_API_KEY`（火山引擎 API Key，与 58api Key 不同） |
+| 鉴权 | `Authorization: Bearer $ARK_API_KEY`（火山引擎 API Key，与 24hapi Key 不同） |
 | 开通门槛 | 账户余额 ≥200 元 或 已购 2.5 资源包 |
 | SDK | `pip install 'volcengine-python-sdk[ark]'`；也可用 API Explorer 一键生成请求 |
 
@@ -47,7 +47,7 @@ Seedance 2.5 会**根据输入素材 + 提示词意图自动判定任务类型**
 
 | 参数 | 默认 | 可选 | 说明 |
 |---|---|---|---|
-| `resolution` | `720p` | `480p` / `720p` | **2.5 不支持 1080p / 4k**；插件按用户所选 58API 模型 ID 和实时目录推断本次分辨率 |
+| `resolution` | `720p` | `480p` / `720p` | **2.5 不支持 1080p / 4k**；插件按用户所选 24HAPI 模型 ID 和实时目录推断本次分辨率 |
 | `ratio` | `adaptive` | 21:9 / 16:9 / 4:3 / 1:1 / 3:4 / 9:16 / adaptive | 编辑·延长·首帧任务仅支持 adaptive |
 | `duration` | `-1` | [4,30] 或 -1 | -1=模型在 4–30s 内自选整数秒 |
 | `output_format` | `mp4` | `mp4` / `mov` | mov=H.264+yuv444p+PCM 高保真，供调色/抠像/合成；编辑·延长建议用 mov |

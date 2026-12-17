@@ -9,8 +9,8 @@ import { createHash } from "node:crypto";
 import {
   explicitVideoAdapter, inferVideoCapabilities, endpointCompatible, isVideoCatalogRow, normalizeVideoPrice, priceLabel,
   buildVideoPayload, buildReferenceAudit, prepareVideoMedia, fetchVideoCatalog, cmdVideo, pollTask,
-} from "../plugins/58api-video-studio/skills/58api-video-studio/scripts/studio.mjs";
-import { mergeVideoCapabilities, priceForVideoRequest, estimateVideoCost } from "../plugins/58api-video-studio/skills/58api-video-studio/scripts/video-contract.mjs";
+} from "../plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/studio.mjs";
+import { mergeVideoCapabilities, priceForVideoRequest, estimateVideoCost } from "../plugins/24hapi-video-studio/skills/24hapi-video-studio/scripts/video-contract.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/video-pricing-2026-09-17.json", import.meta.url), "utf8"));
 const status = { success: true, data: { quota_per_unit: 500000, quota_display_type: "CNY" } };
@@ -128,21 +128,21 @@ test("local images upload with a SHA-256 ticket, without sending the API Key to 
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
     calls.push({ url: String(url), options });
-    if (String(url) === "https://58api.net/v1/media/uploads") {
+    if (String(url) === "https://api.24hapi.com/v1/media/uploads") {
       assert.equal(options.headers.Authorization, "Bearer test-only-key");
       assert.deepEqual(JSON.parse(options.body), { size: png.length, mime_type: "image/png", sha256: createHash("sha256").update(png).digest("base64url") });
-      return Response.json({ url: "https://assets.58api.net/media/ref.png", upload_url: "https://assets.58api.net/media/ref.png", method: "PUT", headers: { "Content-Type": "image/png", "X-Media-Upload-Token": "scoped" } });
+      return Response.json({ url: "https://assets.24hapi.com/media/ref.png", upload_url: "https://assets.24hapi.com/media/ref.png", method: "PUT", headers: { "Content-Type": "image/png", "X-Media-Upload-Token": "scoped" } });
     }
     assert.equal(options.headers.Authorization, undefined);
     assert.equal(options.headers["X-Media-Upload-Token"], "scoped");
     assert.equal(options.headers["Content-Length"], String(png.length));
     assert.deepEqual(options.body, png);
-    return Response.json({ url: "https://assets.58api.net/media/ref.png" }, { status: 201 });
+    return Response.json({ url: "https://assets.24hapi.com/media/ref.png" }, { status: 201 });
   });
   const payload = { images: [{ localImage: path }], metadata: { firstFrame: { localImage: path } } };
-  const ready = await prepareVideoMedia({ baseUrl: "https://58api.net", apiKey: "test-only-key" }, payload, { payloadKind: "unified" });
+  const ready = await prepareVideoMedia({ baseUrl: "https://api.24hapi.com", apiKey: "test-only-key" }, payload, { payloadKind: "unified" });
   assert.equal(calls.length, 2); // duplicate local references reuse one upload
-  assert.deepEqual(ready, { images: ["https://assets.58api.net/media/ref.png"], metadata: { firstFrame: "https://assets.58api.net/media/ref.png" } });
+  assert.deepEqual(ready, { images: ["https://assets.24hapi.com/media/ref.png"], metadata: { firstFrame: "https://assets.24hapi.com/media/ref.png" } });
   assert.deepEqual(payload.images[0], { localImage: path });
 });
 
@@ -153,7 +153,7 @@ test("untrusted upload destinations are rejected before forwarding upload creden
     calls++;
     return Response.json({ url: "https://evil.example/ref", upload_url: "https://evil.example/ref", method: "PUT", headers: { "Content-Type": "image/png", "X-Media-Upload-Token": "scoped" } });
   });
-  await assert.rejects(prepareVideoMedia({ baseUrl: "https://58api.net", apiKey: "test-only-key" }, { images: [{ localImage: path }] }, { payloadKind: "unified" }), /不符合 58API/);
+  await assert.rejects(prepareVideoMedia({ baseUrl: "https://api.24hapi.com", apiKey: "test-only-key" }, { images: [{ localImage: path }] }, { payloadKind: "unified" }), /不符合 24HAPI/);
   assert.equal(calls, 1);
 });
 

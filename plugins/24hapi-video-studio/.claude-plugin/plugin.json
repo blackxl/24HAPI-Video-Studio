@@ -1,0 +1,23 @@
+{
+  "name": "24hapi-video-studio",
+  "displayName": "24HAPI-Video-Studio",
+  "version": "0.12.1",
+  "description": "一个插件调用 24HAPI 全部视频模型，一句话出短片和广告片，还能反推参考视频。适配 Claude、Codex、ZCode、DSH 等多种客户端！",
+  "icon": "./assets/plugin-logo.png",
+  "author": {
+    "name": "24hapi.com",
+    "url": "https://24hapi.com/"
+  },
+  "homepage": "https://24hapi.com/",
+  "repository": "https://github.com/blackxl/24HAPI-Video-Studio",
+  "license": "MIT",
+  "keywords": [
+    "24hapi",
+    "video-generation",
+    "seedance",
+    "veo",
+    "kling",
+    "tvc",
+    "reverse-prompt"
+  ]
+}

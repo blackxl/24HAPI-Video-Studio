@@ -4,13 +4,13 @@
 import { fileURLToPath } from 'node:url'
 import * as skillFilesystem from '@deepseek-ai/dsh-skill-filesystem'
 
-export const name = '58api-video-studio'
+export const name = '24hapi-video-studio'
 
-export const SKILLS_ROOT = fileURLToPath(new URL('../plugins/58api-video-studio/skills', import.meta.url))
+export const SKILLS_ROOT = fileURLToPath(new URL('../plugins/24hapi-video-studio/skills', import.meta.url))
 
 export function skillSourceConfig() {
   return {
-    providerName: '58api-video-studio',
+    providerName: '24hapi-video-studio',
     includeDefaultRoots: false,
     customSkillDirs: [SKILLS_ROOT],
     // The installed package only changes on reinstall.

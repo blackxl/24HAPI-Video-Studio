@@ -1,16 +1,16 @@
 # 更新记录
 
-## 0.12.1 — 58API 改造（2026-11-20）
+## 0.12.1 — 24HAPI 改造（2026-11-20）
 
-将上游 88API-Video-Studio 0.12.1 改造为 58API-Video-Studio，供 58API 用户使用。功能与上游版本对齐，以下为本次适配要点：
+将上游 88API-Video-Studio 0.12.1 改造为 24HAPI-Video-Studio，供 24HAPI 用户使用。功能与上游版本对齐，以下为本次适配要点：
 
-- 默认 API 根地址改为 `https://58api.net`；官网、价格和文档链接改为 58api.net（视频接口说明见 https://58api.net/zh/docs/api/video/video-api-standard/ ，价格见 https://58api.net/pricing ，令牌页见 https://58api.net/console/token）。
-- 配置目录改为 `~/.58api`，配置文件为 `~/.58api/video-studio.json`，可用 `API58_CONFIG_DIR` 覆盖。API Key 环境变量为 `API58_KEY`（与 58API-image-gen 共用）和可选的 `API58_VIDEO_STUDIO_API_KEY`；访问令牌为 `API58_VIDEO_STUDIO_ACCESS_TOKEN`，用户 ID 为 `API58_VIDEO_STUDIO_USER_ID`。
-- 只会读取本插件配置、上述 `API58_*` 环境变量，以及姊妹插件 58API-image-gen 的 `~/.58api/image-gen.json` 与可选的 `~/.codex/58api-image-gen-config.json`。不会读取 `~/.88api`、`~/.seedance-studio`、`API88_KEY` 或其它站点插件的配置。
-- 插件 id 为 `58api-video-studio`，市场名为 `58api-video-plugins`，仓库为 `blackxl/58API-Video-Studio`。Claude 安装命令：`/plugin install 58api-video-studio@58api-video-plugins`。
-- 使用 58API 官方图标；安装与升级说明改为 58API 仓库地址。
+- 默认 API 根地址改为 `https://24hapi.com`；官网、价格和文档链接改为 24hapi.com（视频接口说明见 https://24hapi.com/zh/docs/api/video/video-api-standard/ ，价格见 https://24hapi.com/pricing ，令牌页见 https://24hapi.com/console/token）。
+- 配置目录改为 `~/.24hapi`，配置文件为 `~/.24hapi/video-studio.json`，可用 `API24H_CONFIG_DIR` 覆盖。API Key 环境变量为 `API24H_KEY`（与 24HAPI-image-gen 共用）和可选的 `API24H_VIDEO_STUDIO_API_KEY`；访问令牌为 `API24H_VIDEO_STUDIO_ACCESS_TOKEN`，用户 ID 为 `API24H_VIDEO_STUDIO_USER_ID`。
+- 只会读取本插件配置、上述 `API24H_*` 环境变量，以及姊妹插件 24HAPI-image-gen 的 `~/.24hapi/image-gen.json` 与可选的 `~/.codex/24hapi-image-gen-config.json`。不会读取 `~/.88api`、`~/.seedance-studio`、`API88_KEY` 或其它站点插件的配置。
+- 插件 id 为 `24hapi-video-studio`，市场名为 `24hapi-video-plugins`，仓库为 `blackxl/24HAPI-Video-Studio`。Claude 安装命令：`/plugin install 24hapi-video-studio@24hapi-video-plugins`。
+- 使用 24HAPI 官方图标；安装与升级说明改为 24HAPI 仓库地址。
 
-以下为上游 88API-Video-Studio 的历史更新记录，仅作对照，不作为当前 58API 的安装或配置说明。
+以下为上游 88API-Video-Studio 的历史更新记录，仅作对照，不作为当前 24HAPI 的安装或配置说明。
 
 ## 0.12.1 — 2026-10-27
 

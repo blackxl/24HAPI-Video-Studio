@@ -1,8 +1,8 @@
-// Public 58API contract, verified 2026-09-17:
-// https://58api.net/zh/docs/api/video/video-api-standard/
+// Public 24HAPI contract, verified 2026-09-17:
+// https://24hapi.com/zh/docs/api/video/video-api-standard/
 // These are public sales IDs, never the gateway's internal plugin/upstream IDs.
 export const DEFAULT_VIDEO_ADAPTER = Object.freeze({
-  name: "58api-video-tasks",
+  name: "24hapi-video-tasks",
   createEndpoint: "/v1/videos",
   statusEndpoint: "/v1/videos/{id}",
   payloadKind: "unified",
@@ -12,7 +12,7 @@ const COMMON_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"];
 const GROK_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3"];
 const adapters = {};
 function add(id, payloadKind, capabilities) {
-  adapters[id] = Object.freeze({ ...DEFAULT_VIDEO_ADAPTER, name: "58api-" + payloadKind,
+  adapters[id] = Object.freeze({ ...DEFAULT_VIDEO_ADAPTER, name: "24hapi-" + payloadKind,
     apiModelId: id, payloadKind, capabilities: Object.freeze(capabilities) });
 }
 const multi = {

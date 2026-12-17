@@ -1,9 +1,9 @@
 ---
-name: 58api-video-studio
-description: 三大工作流的一站式 58API 短片工作室：实时获取视频模型、价格、能力与账户/API Key 状态，让用户选模型后生成；默认用 gemini-3.7-flash 拆解视频音频，用 gpt-image-2 生成产品图、角色图、关键帧和锚定图，可明确选择 gpt-image-2.5-flare 或 gpt-image-2.5-sunburst（插件 2K 预设），只有用户明确要求4K才用 gpt-image-2-4k。用于：①想法→完整成片；②视频→证据优先反推；③视频→可复刻工程包；以及用户明确调用本插件生成产品图、视频素材图或关键帧。触发词包括出片、生视频、短片、TVC、广告、分镜、产品图、角色设定图、图生视频、反推、复刻、Seedance、可灵、Wan、Grok。只有用户明确指定Nano Banana或Gemini生图时才转交Gemini图片插件。
+name: 24hapi-video-studio
+description: 三大工作流的一站式 24HAPI 短片工作室：实时获取视频模型、价格、能力与账户/API Key 状态，让用户选模型后生成；默认用 gemini-3.7-flash 拆解视频音频，用 gpt-image-2 生成产品图、角色图、关键帧和锚定图，可明确选择 gpt-image-2.5-flare 或 gpt-image-2.5-sunburst（插件 2K 预设），只有用户明确要求4K才用 gpt-image-2-4k。用于：①想法→完整成片；②视频→证据优先反推；③视频→可复刻工程包；以及用户明确调用本插件生成产品图、视频素材图或关键帧。触发词包括出片、生视频、短片、TVC、广告、分镜、产品图、角色设定图、图生视频、反推、复刻、Seedance、可灵、Wan、Grok。只有用户明确指定Nano Banana或Gemini生图时才转交Gemini图片插件。
 ---
 
-# 58API-Video-Studio
+# 24HAPI-Video-Studio
 
 把一句话或一条参考视频变成成片。用户不需要懂模式、参数或提示词术语——翻译工作全部由你完成。
 
@@ -26,12 +26,12 @@ node "<SKILL_DIR>/scripts/studio.mjs" <参数>
    - 给出三个自然语言示例：`做一条 10 秒竖屏运动鞋广告`、`反推这个视频`、`把这个参考片做成可复刻工程包`。
    介绍后执行 `--mark-onboarding-shown`，然后继续用户刚才的需求；不要让用户重新描述。
 2. 插件使用两种不同凭据：
-   - **API Key**：调用 `/v1/*` 生成端点；在 58API「令牌」页（https://58api.net/console/token）创建，建议选择 `auto` 分组。也可以设置环境变量 `API58_KEY`。
-   - **个人访问令牌**：只读调用 `/api/user/self`、`/api/pricing`、`/api/status`、`/api/user/models`，用于余额、实时价格和可用状态；在 58API 控制台左侧“安全与访问 → 访问令牌 → 创建访问令牌”创建，权限只需勾选“查看”类。它不是 API Key。
+   - **API Key**：调用 `/v1/*` 生成端点；在 24HAPI「令牌」页（https://24hapi.com/console/token）创建，建议选择 `auto` 分组。也可以设置环境变量 `API24H_KEY`。
+   - **个人访问令牌**：只读调用 `/api/user/self`、`/api/pricing`、`/api/status`、`/api/user/models`，用于余额、实时价格和可用状态；在 24HAPI 控制台左侧“安全与访问 → 访问令牌 → 创建访问令牌”创建，权限只需勾选“查看”类。它不是 API Key。
 3. 只根据 preflight 的结构化结果询问缺失项：
    - 图片任务只需要 API Key；`apiKey.configured=true` 且 `apiKey.valid=true` 时直接生成，不得索要访问令牌或再次询问Key。
    - 视频模型目录和正式出片需要 API Key 与个人访问令牌；只询问 preflight 明确缺失或验证失败的那一项。
-   - CLI 会依次复用 `API58_KEY`、`API58_VIDEO_STUDIO_API_KEY`、本插件 `~/.58api/video-studio.json`、58API-image-gen 的 `~/.58api/image-gen.json` 与可选的 `~/.codex/58api-image-gen-config.json`；任一来源有效就不得重复询问。不会读取 88API 或其他站点的配置。
+   - CLI 会依次复用 `API24H_KEY`、`API24H_VIDEO_STUDIO_API_KEY`、本插件 `~/.24hapi/video-studio.json`、24HAPI-image-gen 的 `~/.24hapi/image-gen.json` 与可选的 `~/.codex/24hapi-image-gen-config.json`；任一来源有效就不得重复询问。不会读取 88API 或其他站点的配置。
    需要配置时优先让用户在当前可信聊天中直接交给 Agent，一键保存、脱敏验证并继续刚才的任务。
 4. 收到后立即执行 `--set-key "<API_KEY>"` 与 `--set-access-token "<ACCESS_TOKEN>"`。不得在回复、进度或错误里复述完整值；只报告脱敏状态、验证结果和配置路径。**不要因为凭据出现在当前可信会话中就要求用户撤销、重新创建或改用隐藏输入；验证通过后直接继续。** 只有接口明确返回无效、过期或无权限时，才要求更换对应凭据。
 5. 用户不愿在聊天中发送个人访问令牌时，保留 `--configure-access-token` 隐藏输入作为备用。Windows 助手验证 `/api/user/self` 后写入专用用户环境变量并自动识别用户 ID；不得要求用户另外寻找用户 ID。
@@ -41,11 +41,11 @@ node "<SKILL_DIR>/scripts/studio.mjs" <参数>
 
 用户只应在自己信任的 Agent 会话里提供凭据，不要发布到 GitHub Issue、公共聊天室或截图中。
 
-凭据保存在 `~/.58api/video-studio.json`（和 58API-image-gen 的 `~/.58api/image-gen.json` 在同一个文件夹，本机所有客户端共用）。不会读取 `~/.88api`、`~/.seedance-studio` 或其他站点插件的配置。**只用 `--get-config` / `preflight` 查看凭据状态**，不要打开、读取、打印或复制这些配置文件，也不要自己把凭据写进命令行或环境变量来绕过沙箱；唯一例外是上面第 4 步：用 `--set-key` / `--set-access-token` 保存一次用户在当前对话里发来的凭据。
+凭据保存在 `~/.24hapi/video-studio.json`（和 24HAPI-image-gen 的 `~/.24hapi/image-gen.json` 在同一个文件夹，本机所有客户端共用）。不会读取 `~/.88api`、`~/.seedance-studio` 或其他站点插件的配置。**只用 `--get-config` / `preflight` 查看凭据状态**，不要打开、读取、打印或复制这些配置文件，也不要自己把凭据写进命令行或环境变量来绕过沙箱；唯一例外是上面第 4 步：用 `--set-key` / `--set-access-token` 保存一次用户在当前对话里发来的凭据。
 
 ## 项目目录约定
 
-每个任务建立一个项目目录（默认 `./58api-video-projects/<项目名>/`），所有产物落盘、每步可审、失败只重做失败段：
+每个任务建立一个项目目录（默认 `./24hapi-video-projects/<项目名>/`），所有产物落盘、每步可审、失败只重做失败段：
 
 ```text
 <project>/
@@ -67,7 +67,7 @@ node "<SKILL_DIR>/scripts/studio.mjs" <参数>
 
 ## 图片生成路由（强制）
 
-- 用户明确调用 58API-Video-Studio 生成产品图、角色图、场景图、关键帧或锚定图时，使用本插件的 `image` 子命令，不得自动转去 Nano Banana。
+- 用户明确调用 24HAPI-Video-Studio 生成产品图、角色图、场景图、关键帧或锚定图时，使用本插件的 `image` 子命令，不得自动转去 Nano Banana。
 - 出厂默认模型为 `gpt-image-2`；普通生图省略 `--model`，CLI 使用已保存模型或出厂默认值。
 - 用户点名 `gpt-image-2.5-flare` 或 `gpt-image-2.5-sunburst` 时传入对应精确 ID；两者使用插件 2K 预设，支持文生图与 `--ref` 编辑。若同时要求 4K，先说明当前插件仅暴露该模型的 2K 预设，不要擅自替换模型。
 - 只有用户明确要求“4K”且未指定其它模型，或点名 `gpt-image-2-4k` 时，才为本次调用传 `--model gpt-image-2-4k`。
@@ -101,7 +101,7 @@ node "<SKILL_DIR>/scripts/studio.mjs" image --prompt "<产品图提示词>" --n 
 | 功能三：视频 → 可复刻工程包 | 复刻工程包流程 | [references/replicate.md](references/replicate.md)（内部先走 reverse.md） |
 | 生成的视频翻车了 | 诊断后针对性修复单段 | [references/troubleshooting.md](references/troubleshooting.md) |
 | 要现成模板 | 套用后走快速出片 | [references/prompt-recipes.md](references/prompt-recipes.md) |
-| 接口细节 / 报错 / 参数（58api 后端） | 查表回答 | [references/api.md](references/api.md) |
+| 接口细节 / 报错 / 参数（24hapi 后端） | 查表回答 | [references/api.md](references/api.md) |
 | 官方原生能力 / 视频编辑·延长 / 首尾帧 / 多语言配音 / 请求格式 | 查官方能力全集 | [references/ark-native.md](references/ark-native.md) |
 
 ## 功能一：快速出片（单段不超过所选模型上限）
@@ -134,11 +134,11 @@ node "<SKILL_DIR>/scripts/studio.mjs" status --task <任务ID> --wait --out "<pr
 
 ## 客户端与长任务
 
-一条视频通常要几分钟，`status --wait` 最长会等 25 分钟；很多 Agent 客户端会更早结束 shell 命令。被结束的命令不代表任务失败，任务可能仍在 58API 上生成并计费。因此：
+一条视频通常要几分钟，`status --wait` 最长会等 25 分钟；很多 Agent 客户端会更早结束 shell 命令。被结束的命令不代表任务失败，任务可能仍在 24HAPI 上生成并计费。因此：
 
 - **Claude Code：** Bash 工具默认 2 分钟、最长 10 分钟就会结束命令。`video`、`status --wait`、`image`、`audio`、`depth`、`concat` 一律用 `run_in_background: true` 后台运行，等完成通知后再汇报；免费的只读命令（`preflight`、`account`、`models`、`--get-config`、`--self-test`、`--dry-run`）可以前台运行。
 - **DeepSeek Harness：** bash 工具超时（默认 120 秒）后会把命令转到后台而不是结束它；等这个后台任务完成，不要再提交一次。
-- **沙箱客户端（DeepSeek Harness、Codex workspace-write 等）：** 项目目录默认在当前工作目录下（`./58api-video-projects/`），可以正常写。保存凭据、选择模型这类要写 `~/.58api/` 的命令可能报“配置没有保存……不可写”：请求客户端批准这一条命令写入一次后重试；客户端没法批准（例如无头运行）时告诉用户需要一次批准或普通（非沙箱）会话，然后停止。不要把配置改存到工作目录。
+- **沙箱客户端（DeepSeek Harness、Codex workspace-write 等）：** 项目目录默认在当前工作目录下（`./24hapi-video-projects/`），可以正常写。保存凭据、选择模型这类要写 `~/.24hapi/` 的命令可能报“配置没有保存……不可写”：请求客户端批准这一条命令写入一次后重试；客户端没法批准（例如无头运行）时告诉用户需要一次批准或普通（非沙箱）会话，然后停止。不要把配置改存到工作目录。
 - **ZCode、Trae、Cursor、Cline 等其它客户端：** 客户端支持后台或长时间命令就用它运行上述付费和等待命令；不支持就运行一次并等待。
 - **任何客户端：** 视频命令被打断、超时或输出不完整时，**不要重新提交**；用 `status --task <任务ID> --wait --out <同一个目录>` 继续查询原任务。任务 ID 在 `--no-wait` 的输出和输出目录的 `run.json` 里。
 
@@ -154,7 +154,7 @@ node "<SKILL_DIR>/scripts/studio.mjs" status --task <任务ID> --wait --out "<pr
 
 ## 功能二：反推提示词（七段可视化流水线）
 
-加载 [references/reverse.md](references/reverse.md) 执行七段，**每段落盘产物、逐段展示给用户**以体现能力：①探测（ffprobe 元数据）→ ②结构总览（ffmpeg 联系表 + 切镜点 + 密集帧）→ ③**运动理解 pass（按题材自适应）**：人物/产品片走 `--mode character`（真深度图视频：灰度/熔岩/光谱 + 四格样张，身体朝向与前后景一眼可读）；宏大风景/山河/大场面片走 `--mode landscape`（跳过深度——单目深度对天空/云海/水面失效且丢光色——改出 motion_heat 运镜热图 + atmosphere 大气原帧样张）；武打/舞蹈/快速动作片走 `--mode action`（8fps + 多人 YOLO-pose 骨架条 pose_strip/pose_skeleton 读连招站位 + 运动 + 深度）；拿不准用 `--mode auto` → ④运镜判定（Claude 亲眼读 ②③ 帧）→ ⑤分镜头脚本（Claude）→ ⑥最终提示词（Claude）→ ⑦**音频拆解**（ffmpeg 抽音 + Gemini 多模态一次拆出 台词时间线/BGM风格/音效时间轴——58api 无可用 STT 渠道故走多模态，实测计费含 audio_tokens 确认真在听）。
+加载 [references/reverse.md](references/reverse.md) 执行七段，**每段落盘产物、逐段展示给用户**以体现能力：①探测（ffprobe 元数据）→ ②结构总览（ffmpeg 联系表 + 切镜点 + 密集帧）→ ③**运动理解 pass（按题材自适应）**：人物/产品片走 `--mode character`（真深度图视频：灰度/熔岩/光谱 + 四格样张，身体朝向与前后景一眼可读）；宏大风景/山河/大场面片走 `--mode landscape`（跳过深度——单目深度对天空/云海/水面失效且丢光色——改出 motion_heat 运镜热图 + atmosphere 大气原帧样张）；武打/舞蹈/快速动作片走 `--mode action`（8fps + 多人 YOLO-pose 骨架条 pose_strip/pose_skeleton 读连招站位 + 运动 + 深度）；拿不准用 `--mode auto` → ④运镜判定（Claude 亲眼读 ②③ 帧）→ ⑤分镜头脚本（Claude）→ ⑥最终提示词（Claude）→ ⑦**音频拆解**（ffmpeg 抽音 + Gemini 多模态一次拆出 台词时间线/BGM风格/音效时间轴——24hapi 无可用 STT 渠道故走多模态，实测计费含 audio_tokens 确认真在听）。
 
 **为什么要③、为什么要分题材**：纯抽帧只能看孤立静帧，分不清人物是走近还是镜头推近、手是拿起还是放下——先做运动 pass 把“动”变可读。但**武器要对题材**：人物有硬几何、深度图能读朝向与层次；风景主体是空间与光，此时该用运镜热图+原帧；武打招式靠**高帧率+多人骨架**拆解。必须向用户说明：反推可以还原提示词结构，但所选生成模型未必支持帧级精确动作复刻。命令：
 
@@ -163,7 +163,7 @@ node "<SKILL_DIR>/scripts/studio.mjs" depth --video "<视频>" --mode character|
 node "<SKILL_DIR>/scripts/studio.mjs" audio --video "<视频>" --out "<project>/analysis/audio"   # ⑦ 音频拆解（台词/BGM/音效）
 ```
 
-FF 的位置：**ffprobe 只做①，ffmpeg 做②抽帧与③的上色/合成/运动（搬运层）+ ⑦的抽音，人物模式的真深度交给 Depth-Anything V2、武打模式的骨架交给 YOLO-pose、风景模式直接用 ffmpeg 运动热图+原帧、⑦的音频转写+描述交给 Gemini 多模态（58api 无可用 STT 渠道），④⑤⑥的判断永远是 Claude 亲眼看帧**——ffmpeg 不做真深度。产出的 shotlist 与提示词可直接转入功能三或功能一。反推到出片时按上方人物身份路由：原片演员生成新身份；用户另行提供并指定人物则原图直传。好视频光有提示词不够，身份、场景和素材职责都必须绑定。
+FF 的位置：**ffprobe 只做①，ffmpeg 做②抽帧与③的上色/合成/运动（搬运层）+ ⑦的抽音，人物模式的真深度交给 Depth-Anything V2、武打模式的骨架交给 YOLO-pose、风景模式直接用 ffmpeg 运动热图+原帧、⑦的音频转写+描述交给 Gemini 多模态（24hapi 无可用 STT 渠道），④⑤⑥的判断永远是 Claude 亲眼看帧**——ffmpeg 不做真深度。产出的 shotlist 与提示词可直接转入功能三或功能一。反推到出片时按上方人物身份路由：原片演员生成新身份；用户另行提供并指定人物则原图直传。好视频光有提示词不够，身份、场景和素材职责都必须绑定。
 
 ## 功能三：可复刻工程包
 
@@ -181,7 +181,7 @@ FF 的位置：**ffprobe 只做①，ffmpeg 做②抽帧与③的上色/合成/�
 
 ## 模型能力边界
 
-不要把一个模型的能力或请求体套到其它模型。插件以 `/api/pricing`、`/api/user/models` 和 `/v1/models` 的交集确定 **58API 现网公开模型名**，并按[当前 API 契约](references/api.md)构造请求。NewAPI 内部虽改为任务插件，对外仍使用 `POST /v1/videos` → 公开 `id` → `GET /v1/videos/{id}`，不能改用内部插件或上游模型名。
+不要把一个模型的能力或请求体套到其它模型。插件以 `/api/pricing`、`/api/user/models` 和 `/v1/models` 的交集确定 **24HAPI 现网公开模型名**，并按[当前 API 契约](references/api.md)构造请求。NewAPI 内部虽改为任务插件，对外仍使用 `POST /v1/videos` → 公开 `id` → `GET /v1/videos/{id}`，不能改用内部插件或上游模型名。
 
 - 目录里任务模型可能仍只标 `openai`。已核实型号或有视频分组及按秒任务 schema 的模型不能再因此被标成“不兼容”；普通聊天模型不得误判为视频。
 - 普通请求使用 `size`、`images`、`metadata.referenceVideos/referenceAudios/firstFrame/lastFrame`，不沿用旧 `content[]` 或顶层 `ratio`。
@@ -191,7 +191,7 @@ FF 的位置：**ffprobe 只做①，ffmpeg 做②抽帧与③的上色/合成/�
 - `tiered_expr` 按秒表达式及分辨率分支纳入价格估算，并应用目录分组倍率。无法解析的新表达式必须明确显示未知，阻止付费提交，不能当成 Token 价格或零价格。
 - 已提交但未拿到 ID 的请求可能已经计费，禁止直接换目录重交；先核对站点任务记录。`status --wait` 遇到瞬时查询错误会继续查询同一个 ID。
 
-目录可见不等于上游容量永远健康：`available` 表示目录、账户和当前 API Key 三层检查通过，不代表所有服务路径有相同参考能力，也不代表不会发生临时熔断。Ark 原生文档仅作能力背景；付费请求一律以当前 58API 契约和 CLI 校验为准。
+目录可见不等于上游容量永远健康：`available` 表示目录、账户和当前 API Key 三层检查通过，不代表所有服务路径有相同参考能力，也不代表不会发生临时熔断。Ark 原生文档仅作能力背景；付费请求一律以当前 24HAPI 契约和 CLI 校验为准。
 
 ## 输出契约
 

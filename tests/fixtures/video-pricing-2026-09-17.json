@@ -1,5 +1,5 @@
 {
-  "source": "https://58api.net/api/pricing",
+  "source": "https://api.24hapi.com/api/pricing",
   "retrievedAt": "2026-09-17",
   "success": true,
   "pricing_version": "a42d372ccf0b5dd13ecf71203521f9d2",
@@ -375,7 +375,7 @@
     },
     {
       "model_name": "grok-imagine-video-1.5",
-      "description": "Grok Imagine Video 1.5 支持纯文生视频或最多 1 张首帧图生视频，提供 480P/720P、1–15 秒（默认 8 秒）和七种比例，生成结果默认带音轨；当前 58API 链路不支持参考视频或参考音频。",
+      "description": "Grok Imagine Video 1.5 支持纯文生视频或最多 1 张首帧图生视频，提供 480P/720P、1–15 秒（默认 8 秒）和七种比例，生成结果默认带音轨；当前 24HAPI 链路不支持参考视频或参考音频。",
       "vendor_id": 31,
       "quota_type": 0,
       "model_ratio": 37.5,
@@ -517,7 +517,7 @@
     },
     {
       "model_name": "veo-3.1",
-      "description": "Veo 3.1 是 Google 高质量视频生成模型。当前 58API 支持文生视频和图片生视频、720P/1080P、16:9/9:16、4/6/8 秒，并支持原生同步音频，适合电影感短片和高质量内容创作。",
+      "description": "Veo 3.1 是 Google 高质量视频生成模型。当前 24HAPI 支持文生视频和图片生视频、720P/1080P、16:9/9:16、4/6/8 秒，并支持原生同步音频，适合电影感短片和高质量内容创作。",
       "vendor_id": 19,
       "quota_type": 0,
       "model_ratio": 37.5,
@@ -556,7 +556,7 @@
     },
     {
       "model_name": "veo-3.1-fast",
-      "description": "Veo 3.1 Fast 是侧重速度与成本效率的视频生成模型。当前 58API 支持文生视频和图片生视频、720P/1080P、16:9/9:16、4/6/8 秒，并支持原生同步音频，适合快速预览、批量素材和创意迭代。",
+      "description": "Veo 3.1 Fast 是侧重速度与成本效率的视频生成模型。当前 24HAPI 支持文生视频和图片生视频、720P/1080P、16:9/9:16、4/6/8 秒，并支持原生同步音频，适合快速预览、批量素材和创意迭代。",
       "vendor_id": 19,
       "quota_type": 0,
       "model_ratio": 37.5,

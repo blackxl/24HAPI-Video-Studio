@@ -71,7 +71,7 @@ Seedance 2.5 generates synced audio natively. Do not apply this syntax to other 
 
 Prompt input and **spoken output** are native in: Chinese, English, Spanish, Indonesian, Malay, Thai, Arabic, Portuguese, Vietnamese, Japanese, Korean. **A Chinese `{台词}` yields native Mandarin speech directly—no external TTS needed for a single short/TVC.** Prefix non-Chinese lines with the language, e.g. `{英语：Welcome back}`. Caveat: there is no voice-ID lock, so timbre can drift across separate generations—for multi-shot voice consistency, still decouple to a fixed-preset TTS.
 
-**Verified 2026-08 (58api): dialogue is voiceover only—the character's mouth does NOT lip-sync to it.** Native `{台词}` lays a clean spoken track over the shot, but the speaker's lips won't match the words. For a talking-head where the mouth must sync, don't rely on native dialogue: frame away from a mouth close-up, cut to B-roll while the line plays, or route the shot to a dedicated lip-sync tool (即梦网页 对口型). This is a model trait, confirmed identical for Chinese and English.
+**Verified 2026-08 (24hapi): dialogue is voiceover only—the character's mouth does NOT lip-sync to it.** Native `{台词}` lays a clean spoken track over the shot, but the speaker's lips won't match the words. For a talking-head where the mouth must sync, don't rely on native dialogue: frame away from a mouth close-up, cut to B-roll while the line plays, or route the shot to a dedicated lip-sync tool (即梦网页 对口型). This is a model trait, confirmed identical for Chinese and English.
 
 ## Final quality pass
 

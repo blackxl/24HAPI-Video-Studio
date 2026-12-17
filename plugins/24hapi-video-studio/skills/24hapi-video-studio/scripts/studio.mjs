@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 58api-video-studio CLI — 58api.net dynamic video catalog + gpt-image keyframes
-// Zero-dependency Node 18+. Config: ~/.58api/video-studio.json (shared folder with 58API-image-gen)
+// 24hapi-video-studio CLI — 24hapi.com dynamic video catalog + gpt-image keyframes
+// Zero-dependency Node 18+. Config: ~/.24hapi/video-studio.json (shared folder with 24HAPI-image-gen)
 import { readFileSync, writeFileSync, mkdirSync, existsSync, createWriteStream, readdirSync, statSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve, extname, dirname, basename } from "node:path";
@@ -15,17 +15,17 @@ const PLUGIN_VERSION = "0.12.1";
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const SCRIPT_DIR = dirname(SCRIPT_PATH);
 
-// Client-neutral config folder shared with 58API-image-gen; API58_CONFIG_DIR overrides it.
-// API58_KEY overrides the saved Key for one process without being written.
-const CONFIG_DIR_OVERRIDDEN = !!String(process.env.API58_CONFIG_DIR || "").trim();
-const CONFIG_DIR = CONFIG_DIR_OVERRIDDEN ? resolve(String(process.env.API58_CONFIG_DIR).trim()) : join(homedir(), ".58api");
+// Client-neutral config folder shared with 24HAPI-image-gen; API24H_CONFIG_DIR overrides it.
+// API24H_KEY overrides the saved Key for one process without being written.
+const CONFIG_DIR_OVERRIDDEN = !!String(process.env.API24H_CONFIG_DIR || "").trim();
+const CONFIG_DIR = CONFIG_DIR_OVERRIDDEN ? resolve(String(process.env.API24H_CONFIG_DIR).trim()) : join(homedir(), ".24hapi");
 const CONFIG_PATH = join(CONFIG_DIR, "video-studio.json");
-// 58API edition: configs of other API sites are never read, so a Key that belongs
-// to another site is never sent to 58API. No 88API / Seedance legacy paths.
+// 24HAPI edition: configs of other API sites are never read, so a Key that belongs
+// to another site is never sent to 24HAPI. No 88API / Seedance legacy paths.
 const IMAGE_GEN_CONFIG_PATH = join(CONFIG_DIR, "image-gen.json");
-const IMAGE2_CONFIG_PATH = join(homedir(), ".codex", "58api-image-gen-config.json");
+const IMAGE2_CONFIG_PATH = join(homedir(), ".codex", "24hapi-image-gen-config.json");
 const DEFAULTS = {
-  baseUrl: "https://58api.net",
+  baseUrl: "https://api.24hapi.com",
   videoModel: "",
   imageModel: "gpt-image-2",
   accessToken: "",
@@ -35,9 +35,9 @@ const DEFAULTS = {
   pollTimeoutMs: 25 * 60 * 1000,
 };
 const ENV = {
-  apiKey: ["API58_KEY", "API58_VIDEO_STUDIO_API_KEY"],
-  accessToken: ["API58_VIDEO_STUDIO_ACCESS_TOKEN"],
-  userId: ["API58_VIDEO_STUDIO_USER_ID"],
+  apiKey: ["API24H_KEY", "API24H_VIDEO_STUDIO_API_KEY"],
+  accessToken: ["API24H_VIDEO_STUDIO_ACCESS_TOKEN"],
+  userId: ["API24H_VIDEO_STUDIO_USER_ID"],
 };
 const VIDEO_ENDPOINT_TYPES = new Set(["openai-video", "openai_video", "video-generation"]);
 const AUTH_IDENTITY_VIDEO_LOCK = "【授权真人身份唯一基准】第一张普通参考图（不含首帧/尾帧）是用户明确授权使用的真人身份照片，只控制人物的脸、五官比例、发型、肤色、体型与稳定可见特征。首帧、尾帧及其它 AI 关键帧只控制场景、服装、构图和状态，不得改写人物身份；发生冲突时一律以该真人身份图为准。不要迁移身份图中的背景、镜面重复人物、文字、Logo 或无关物品。保留真实面部不对称、自然皮肤纹理与拍摄质感，禁止标准化美化和换脸。";
@@ -56,16 +56,16 @@ function monitorHeartbeatMessage(status, progress, elapsedSeconds) {
   return "[monitor] 任务仍在 " + status + "（progress=" + (progress == null ? "?" : progress) + "%）· 已等待 " + elapsedSeconds + " 秒；Agent 仍在监控，请继续耐心等待。";
 }
 const RATIOS = ["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "3:2", "2:3"];
-// 尺寸表与参考插件 58api-image-gen 的 SIZE_MATRIX 完全一致（后端最长边上限 IMAGE_MAX_EDGE=3840，4K 档不是把 2K 翻倍）
+// 尺寸表与参考插件 24hapi-image-gen 的 SIZE_MATRIX 完全一致（后端最长边上限 IMAGE_MAX_EDGE=3840，4K 档不是把 2K 翻倍）
 const IMG_ASPECTS = { "1:1":"2048x2048","3:2":"2048x1360","2:3":"1360x2048","4:3":"2048x1536","3:4":"1536x2048","16:9":"2048x1152","9:16":"1152x2048","2:1":"2048x1024","1:2":"1024x2048","7:4":"2208x1264","4:7":"1264x2208" };
 const IMG_ASPECTS_4K = { "1:1":"2880x2880","3:2":"3520x2352","2:3":"2352x3520","4:3":"3264x2448","3:4":"2448x3264","16:9":"3840x2160","9:16":"2160x3840","2:1":"3840x1920","1:2":"1920x3840","7:4":"3808x2176","4:7":"2176x3808" };
 const IMAGE_MAX_EDGE = 3840;
-// 生图模型预设（gpt-image 家族，全部走 /v1/images/*；2.5 ID 于 2026-09-10 从 58API 目录核实，沿用 2K 预设）
+// 生图模型预设（gpt-image 家族，全部走 /v1/images/*；2.5 ID 于 2026-09-10 从 24HAPI 目录核实，沿用 2K 预设）
 const IMG_MODELS = {
   "gpt-image-2.5-flare": { id: "gpt-image-2.5-flare", kind: "images", scale: "2k", note: "Image 2.5 Flare；插件使用 2K 尺寸预设，支持文生图和 --ref 编辑" },
   "gpt-image-2.5-sunburst": { id: "gpt-image-2.5-sunburst", kind: "images", scale: "2k", note: "Image 2.5 Sunburst；插件使用 2K 尺寸预设，支持文生图和 --ref 编辑" },
   "gpt-image-2":     { id: "gpt-image-2",     kind: "images", scale: "2k", note: "默认模型·稳定 2K 档（16:9≈2048×1152、2:3=1360×2048，返回 URL；OpenAI 上游）；出图稳、支持 --ref 垫图/锁角色；网关侧对该模型自带兜底，插件不再自建兜底" },
-  "gpt-image-2-4k":  { id: "gpt-image-2-4k",  kind: "images", scale: "4k", note: "高清档（16:9 实测真 4K UHD 3840×2160；方图约 2880²，返回 URL；OpenAI 上游）。仅在 --model 4k/gpt-image-2-4k 显式请求时调用；58api 侧该渠道时有时无，断渠道会直接报错（不自动回退）" },
+  "gpt-image-2-4k":  { id: "gpt-image-2-4k",  kind: "images", scale: "4k", note: "高清档（16:9 实测真 4K UHD 3840×2160；方图约 2880²，返回 URL；OpenAI 上游）。仅在 --model 4k/gpt-image-2-4k 显式请求时调用；24hapi 侧该渠道时有时无，断渠道会直接报错（不自动回退）" },
 };
 // 友好别名 → 预设键
 const IMG_ALIASES = {
@@ -75,7 +75,7 @@ const IMG_ALIASES = {
 };
 // 不自建兜底：默认就是 gpt-image-2，newapi 网关对 image2 已自带兜底；显式 --model 4k 时也不回退（4k 渠道断则直接报错，交由用户决定）
 const IMG_FALLBACKS = [];
-// 并发（抄 58api-image-gen：MAX_CONCURRENCY=10、DEFAULTS.concurrency=3）；单 key 默认保守，别把上游打熔断
+// 并发（抄 24hapi-image-gen：MAX_CONCURRENCY=10、DEFAULTS.concurrency=3）；单 key 默认保守，别把上游打熔断
 const IMG_MAX_CONCURRENCY = 10;
 const IMG_DEFAULT_CONCURRENCY = 3;
 function resolveImgModel(name) {
@@ -95,7 +95,7 @@ function imgSize(aspect, scale) {
 function imgAspectOk(_id, aspect) {
   return Object.prototype.hasOwnProperty.call(IMG_ASPECTS, aspect);
 }
-// 与参考插件 58api-image-gen 一致：按目标 size 追加"画幅约束"提示词后缀，再拼进最终 prompt
+// 与参考插件 24hapi-image-gen 一致：按目标 size 追加"画幅约束"提示词后缀，再拼进最终 prompt
 function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; }
 function aspectPromptSuffixForSize(size) {
   const mm = /^(\d+)x(\d+)$/.exec(String(size || ""));
@@ -123,8 +123,8 @@ function imgExt(buf) {
 }
 const MIME = { ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".png":"image/png", ".webp":"image/webp", ".gif":"image/gif" };
 const CAPS = [
-  "视频生成：从 58API /api/pricing 动态获取当前视频模型、价格、能力说明和端点兼容性。",
-  "  • 按模型适配58API规范：提交使用现网公开模型名，以及该模型对应的端点和参数结构。",
+  "视频生成：从 24HAPI /api/pricing 动态获取当前视频模型、价格、能力说明和端点兼容性。",
+  "  • 按模型适配24HAPI规范：提交使用现网公开模型名，以及该模型对应的端点和参数结构。",
   "  • 不再内置固定 Seedance 模型；首次生成前必须由用户明确选择模型。",
   "  • `models` 合并账户可见模型与生成 API Key 的 /v1/models 结果，分开标注目录、账户和 Key 状态。",
   "  • 时长、画幅、分辨率、参考图/视频/音频和首尾帧能力以当前模型目录为准，生成前重新校验。",
@@ -133,18 +133,18 @@ const CAPS = [
   "音频反推：默认 gemini-3.7-flash，通过 /v1/chat/completions 的 input_audio 一次拆解台词、BGM 与音效。",
   "生图（关键帧/锚定图，gpt-image 家族；2.5 使用插件 2K 预设）：",
   "  • 默认 gpt-image-2（OpenAI 上游，/v1/images）：稳定 2K 档（16:9≈2048×1152、2:3=1360×2048），出图稳、支持 --ref；不写 --model 即用它。网关侧对 image2 自带兜底，插件不再自建兜底链。",
-  "  • gpt-image-2-4k（`--model 4k` / `--model gpt-image-2-4k` 显式请求）：16:9 出真 4K UHD 3840×2160；方图约 2880²（返回 URL）。58api 侧该渠道时有时无，断渠道直接报错、不自动回退。",
+  "  • gpt-image-2-4k（`--model 4k` / `--model gpt-image-2-4k` 显式请求）：16:9 出真 4K UHD 3840×2160；方图约 2880²（返回 URL）。24hapi 侧该渠道时有时无，断渠道直接报错、不自动回退。",
   "  • 错误分类分流：确定性错误(401/审核/模型名/400)立即停并诊断；上游熔断/容量/瞬时抖动(fetch failed/timeout/502/504)同模型快速重试 1 次，再不行报错交用户决定。",
   "  • gpt-image-2.5-flare / gpt-image-2.5-sunburst：用 --model 精确 ID 选择，使用插件 2K 尺寸预设，不改变默认模型。",
   "  • 参考图生图（垫图/锁角色/锁产品）：加 `--ref <图> [--ref <图>...]`——走 /v1/images/edits；功能三保产品/人物一致性首选",
 ];
 const ONBOARDING_LINES = [
-  "欢迎使用 58API-Video-Studio。它主要有三种用法：",
+  "欢迎使用 24HAPI-Video-Studio。它主要有三种用法：",
   "  1. 想法 → 成片：描述短片/TVC，插件整理需求、选择实时视频模型、生成并下载成片。",
   "  2. 视频 → 反推：分析参考视频的画面、运镜、动作、台词、BGM 与音效，产出可生成提示词。",
   "  3. 视频 → 复刻工程包：在反推基础上整理分镜、素材职责和缺失素材，换成你的产品或授权人物。",
   "常用说法：`做一条 10 秒竖屏运动鞋广告`、`反推这个视频`、`把这个参考片做成可复刻工程包`。",
-  "首次付费生成前需要配置 58API API Key 与个人访问令牌，并从实时模型列表中由你明确选择视频模型。两项凭据都可在可信聊天中直接交给 Agent 一键配置；个人访问令牌也保留本机隐藏输入方式。",
+  "首次付费生成前需要配置 24HAPI API Key 与个人访问令牌，并从实时模型列表中由你明确选择视频模型。两项凭据都可在可信聊天中直接交给 Agent 一键配置；个人访问令牌也保留本机隐藏输入方式。",
 ];
 
 function storedConfigPath() {
@@ -174,7 +174,7 @@ function resolveApiKeyCandidates(stored) {
     if (found.value) add(found.value, found.name);
   }
   add(stored.apiKey, storedConfigPath());
-  // A Key saved by 58API-image-gen. Read as a candidate, never copied, never from another API site.
+  // A Key saved by 24HAPI-image-gen. Read as a candidate, never copied, never from another API site.
   for (const path of [IMAGE_GEN_CONFIG_PATH, IMAGE2_CONFIG_PATH]) add(firstWorkerKey(readJsonConfig(path)), path);
   return candidates;
 }
@@ -217,7 +217,7 @@ function saveConfigPatch(patch) {
     if (!["EPERM", "EACCES", "EROFS"].includes(error?.code)) throw error;
     // Sandboxed clients (DeepSeek Harness, Codex workspace-write) block writes outside the workspace.
     die("配置没有保存：" + CONFIG_DIR + " 在当前客户端里不可写（" + error.code + "）。请让客户端批准这一条命令写入一次后重试，"
-      + "或在客户端环境里设置 API58_KEY / API58_VIDEO_STUDIO_ACCESS_TOKEN。配置不会改存到工作目录等其它位置。");
+      + "或在客户端环境里设置 API24H_KEY / API24H_VIDEO_STUDIO_ACCESS_TOKEN。配置不会改存到工作目录等其它位置。");
   }
   try { chmodSync(CONFIG_PATH, 0o600); } catch { /* Windows may not expose POSIX mode bits. */ }
 }
@@ -230,7 +230,7 @@ function mask(k) {
 // die 不再同步 process.exit()——那会在 undici 连接句柄关闭中途触发 Windows libuv 断言崩溃。
 // 改为抛错，由顶层统一打印并设置 exitCode，让事件循环自然收尾。
 function die(msg) { const e = new Error(msg); e.isDie = true; throw e; }
-// 生图错误分类（关键词集合沿用参考插件 58api-image-gen 的 isRetryable/isFatal 口径）：
+// 生图错误分类（关键词集合沿用参考插件 24hapi-image-gen 的 isRetryable/isFatal 口径）：
 //   fatal      = 确定性错误（换模型/重试都无用）→ 立即停、诊断
 //   capacity   = 上游熔断/容量耗尽 → 报错（默认 image2 由网关侧兜底；显式 4k 断渠道交用户决定）
 //   transient  = 瞬时网络抖动 → 同模型快速重试 1 次，再不行报错
@@ -245,13 +245,13 @@ function classifyImgError(msg) {
 function upstreamHint(msg) {
   const s = String(msg || "");
   if (/circuit breaker|temporarily suspended|no active tokens|no available (channel|account)|可用渠道不存在|503|no available channel/i.test(s))
-    return "\n58API 上游通道熔断/容量不足（非你的 Key/提示词/模型名问题），失败调用不产图、不计费。请前往 https://58api.net 后台内联系客服！";
+    return "\n24HAPI 上游通道熔断/容量不足（非你的 Key/提示词/模型名问题），失败调用不产图、不计费。请前往 https://24hapi.com 后台内联系客服！";
   return "";
 }
 // 确定性错误的对症提示（换模型也没用，先修这里）
 function fatalHint(msg) {
   const s = String(msg || "").toLowerCase();
-  if (/http 401|unauthorized|invalid api key|incorrect api key|missing api key/.test(s)) return "\n[诊断] Key 缺失、无效或无权限。在 Agent 客户端里使用时，请把可用的 58API Key 交给 Agent，由 Agent 一键重设并脱敏验证。";
+  if (/http 401|unauthorized|invalid api key|incorrect api key|missing api key/.test(s)) return "\n[诊断] Key 缺失、无效或无权限。在 Agent 客户端里使用时，请把可用的 24HAPI Key 交给 Agent，由 Agent 一键重设并脱敏验证。";
   if (/content[_ ]?(policy|moderat)|moderation|nsfw|内容审核/.test(s)) return "\n[诊断] 内容审核未通过（非上游故障）→ 调整提示词/参考图后再试，勿反复重交。";
   if (/model_not_found|not supported model/.test(s)) return "\n[诊断] 模型名/端点不匹配 → 检查 --model（内置 gpt-image-2、gpt-image-2-4k、gpt-image-2.5-flare、gpt-image-2.5-sunburst，也支持自定义 images 模型 id）。";
   if (/http 400|invalid parameter/.test(s)) return "\n[诊断] 请求参数不合法 → 检查 --aspect / --ref（参考图是否可读、是否 >8MB）。";
@@ -281,11 +281,11 @@ function parseArgs(argv) {
 function asArray(v) { return v === undefined ? [] : Array.isArray(v) ? v : [v]; }
 
 function requireKey(cfg) {
-  if (!cfg.apiKey) die('未配置 API Key。在 Agent 客户端里使用时，请把 58API Key 发给 Agent，由 Agent 为你一键配置；无需自己运行 PowerShell。');
+  if (!cfg.apiKey) die('未配置 API Key。在 Agent 客户端里使用时，请把 24HAPI Key 发给 Agent，由 Agent 为你一键配置；无需自己运行 PowerShell。');
   return cfg.apiKey;
 }
 function requireAccessToken(cfg) {
-  if (!cfg.accessToken) die('未配置 58API 个人访问令牌。请登录 https://58api.net/，进入左侧“安全与访问 → 访问令牌 → 创建访问令牌”（权限只勾选“查看”类），创建后交给 Agent 一键配置。访问令牌只用于读取账户余额、模型目录、价格和可用状态，不用于付费生成。');
+  if (!cfg.accessToken) die('未配置 24HAPI 个人访问令牌。请登录 https://24hapi.com/，进入左侧“安全与访问 → 访问令牌 → 创建访问令牌”（权限只勾选“查看”类），创建后交给 Agent 一键配置。访问令牌只用于读取账户余额、模型目录、价格和可用状态，不用于付费生成。');
   return cfg.accessToken;
 }
 async function api(cfg, method, path, body) {
@@ -337,7 +337,7 @@ function imageToDataUrl(p) {
   return "data:" + mime + ";base64," + buf.toString("base64");
 }
 function outDir(args) {
-  const d = args.out ? resolve(String(args.out)) : resolve("58api-video-out", new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19));
+  const d = args.out ? resolve(String(args.out)) : resolve("24hapi-video-out", new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19));
   mkdirSync(d, { recursive: true });
   return d;
 }
@@ -354,7 +354,7 @@ async function downloadBuf(url) {
   return Buffer.from(await res.arrayBuffer());
 }
 
-// ---------- 58API account + dynamic video catalog ----------
+// ---------- 24HAPI account + dynamic video catalog ----------
 function listOf(value) {
   if (Array.isArray(value)) return value.map(String);
   if (value == null || value === "") return [];
@@ -708,20 +708,20 @@ async function cmdPreflight(cfg, args) {
 async function cmdAccount(cfg, args) {
   const account = await fetchAccount(cfg);
   if (args.json) { log(JSON.stringify(account, null, 2)); return; }
-  log("58API 账户: " + (account.username || "用户 #" + account.id) + "（分组 " + account.group + "）");
+  log("24HAPI 账户: " + (account.username || "用户 #" + account.id) + "（分组 " + account.group + "）");
   log("余额: " + money(account.balance, account.currency));
   log("累计使用: " + money(account.used, account.currency) + " · 请求 " + account.requestCount + " 次");
 }
 async function cmdModels(cfg, args) {
   const catalog = await fetchVideoCatalog(cfg, { checkApiKey: !args["no-key-check"] });
   if (args.json) { log(JSON.stringify(catalog, null, 2)); return catalog; }
-  log("58API 当前视频模型 · 价格版本 " + catalog.pricingVersion + " · " + catalog.retrievedAt);
+  log("24HAPI 当前视频模型 · 价格版本 " + catalog.pricingVersion + " · " + catalog.retrievedAt);
   if (!catalog.apiKeyCheck.checked) log("[提示] 未完成生成 API Key 验证：" + catalog.apiKeyCheck.error);
   let index = 0;
   for (const model of catalog.models) {
     index++;
     log(index + ". " + model.id + " · " + priceLabel(model.price) + " · " + model.availabilityLabel);
-    if (model.catalogId !== model.id) log("   价格目录别名: " + model.catalogId + " · 58API提交模型名: " + model.id);
+    if (model.catalogId !== model.id) log("   价格目录别名: " + model.catalogId + " · 24HAPI提交模型名: " + model.id);
     const summary = modelSummary(model);
     log("   能力: " + summary);
     if (model.description && model.description !== summary) log("   目录: " + model.description);
@@ -734,7 +734,7 @@ async function cmdSetVideoModel(cfg, modelId) {
   const catalog = await fetchVideoCatalog(cfg);
   if (!catalog.apiKeyCheck.checked) die("无法验证生成 API Key 的模型可用状态，未保存选择: " + catalog.apiKeyCheck.error);
   const model = catalog.models.find((item) => item.id === modelId || item.catalogId === modelId);
-  if (!model) die("58API 当前视频目录中没有模型: " + modelId + "。先运行 models 查看实时列表。");
+  if (!model) die("24HAPI 当前视频目录中没有模型: " + modelId + "。先运行 models 查看实时列表。");
   if (!model.selectable) die("该模型当前不能由本插件选择: " + model.availabilityLabel + "（端点 " + model.endpointTypes.join(", ") + "）");
   saveConfigPatch({ videoModel: model.id, videoModelSelectedAt: new Date().toISOString(), videoPricingVersion: catalog.pricingVersion });
   log("视频模型已保存: " + model.id + " · " + priceLabel(model.price));
@@ -754,7 +754,7 @@ async function cmdSetAccessToken(cfg, token) {
 }
 function cmdConfigureAccessToken() {
   if (process.platform !== "win32") {
-    die("安全配置助手当前仅支持 Windows。请在系统安全环境中设置 API58_VIDEO_STUDIO_ACCESS_TOKEN；可选设置 API58_VIDEO_STUDIO_USER_ID。不要把访问令牌放在命令行参数或普通配置文件中。");
+    die("安全配置助手当前仅支持 Windows。请在系统安全环境中设置 API24H_VIDEO_STUDIO_ACCESS_TOKEN；可选设置 API24H_VIDEO_STUDIO_USER_ID。不要把访问令牌放在命令行参数或普通配置文件中。");
   }
   const helper = join(SCRIPT_DIR, "configure_access_token.ps1");
   const result = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", helper], { stdio: "inherit" });
@@ -768,11 +768,11 @@ function cmdIntro() {
 }
 async function selectedVideoModel(cfg, args) {
   const selectedId = String(args.model || cfg.videoModel || "").trim();
-  if (!selectedId) die("尚未选择视频模型。先运行 `node studio.mjs models` 获取 58API 当前视频模型、价格和能力，让用户明确选择后再执行 --set-video-model。");
+  if (!selectedId) die("尚未选择视频模型。先运行 `node studio.mjs models` 获取 24HAPI 当前视频模型、价格和能力，让用户明确选择后再执行 --set-video-model。");
   const catalog = await fetchVideoCatalog(cfg);
   if (!catalog.apiKeyCheck.checked) die("生成 API Key 验证失败，不能提交付费任务: " + catalog.apiKeyCheck.error);
   const model = catalog.models.find((item) => item.id === selectedId || item.catalogId === selectedId);
-  if (!model) die("已选模型已不在 58API 当前目录: " + selectedId + "。请重新运行 models 并让用户选择。");
+  if (!model) die("已选模型已不在 24HAPI 当前目录: " + selectedId + "。请重新运行 models 并让用户选择。");
   if (!model.selectable) die("已选模型当前不可用: " + selectedId + " · " + model.availabilityLabel + "。请重新运行 models 并选择可用模型。");
   return { model, catalog };
 }
@@ -913,10 +913,10 @@ async function uploadVideoImage(cfg, path) {
   // Upload credentials are scoped to this asset. Never forward the API Key.
   const target = new URL(permit.upload_url);
   const publicUrl = new URL(permit.url);
-  if (target.origin !== "https://assets.58api.net" || publicUrl.origin !== target.origin || target.username || target.password
+  if (target.origin !== "https://assets.24hapi.com" || publicUrl.origin !== target.origin || target.username || target.password
     || publicUrl.username || publicUrl.password || permit.method !== "PUT" || !permit.headers?.["X-Media-Upload-Token"]
     || permit.headers?.["Content-Type"] !== mime || Object.keys(permit.headers).some((h) => !["content-type", "x-media-upload-token"].includes(h.toLowerCase()))) {
-    die("素材上传凭证的地址或请求头不符合 58API 规范");
+    die("素材上传凭证的地址或请求头不符合 24HAPI 规范");
   }
   const checkExisting = async () => {
     const head = await fetch(permit.url, { method: "HEAD", redirect: "error", signal: AbortSignal.timeout(30000) });
@@ -1055,7 +1055,7 @@ async function pollTask(cfg, taskId, dir, adapter = DEFAULT_VIDEO_ADAPTER) {
 }
 async function cmdVideo(cfg, args) {
   const [{ model, catalog }, account] = await Promise.all([selectedVideoModel(cfg, args), fetchAccount(cfg)]);
-  if (Number(account.status) !== 1) die("58API 账户当前不是正常状态（status=" + account.status + "），未提交付费任务。");
+  if (Number(account.status) !== 1) die("24HAPI 账户当前不是正常状态（status=" + account.status + "），未提交付费任务。");
   let payload = buildVideoPayload(cfg, args, model);
   const referenceAudit = buildReferenceAudit(args, payload);
   const adapter = model.adapter || DEFAULT_VIDEO_ADAPTER;
@@ -1065,7 +1065,7 @@ async function cmdVideo(cfg, args) {
   const requestPrice = priceForVideoRequest(model.price, requestResolution);
   const estimatedCost = estimateVideoCost(requestPrice, payload.duration);
   if (estimatedCost != null && account.balance < estimatedCost) {
-    die("58API 余额不足：当前 " + money(account.balance, account.currency) + "，本次估算 " + money(estimatedCost, model.price.currency) + "。未提交付费任务。");
+    die("24HAPI 余额不足：当前 " + money(account.balance, account.currency) + "，本次估算 " + money(estimatedCost, model.price.currency) + "。未提交付费任务。");
   }
   const catalogAudit = { retrievedAt: catalog.retrievedAt, pricingVersion: catalog.pricingVersion, model: model.id, catalogId: model.catalogId, adapter, price: requestPrice, availability: model.availability, balanceBefore: account.balance, balanceCurrency: account.currency };
   const identitySources = asArray(args["identity-image"]).map(String).map((p) => /^https?:\/\//.test(p) ? p : resolve(p));
@@ -1189,7 +1189,7 @@ async function requestImages(cfg, modelId, prompt, n, size, refs) {
   if (!items.length) throw new Error("无图片数据");
   return items;
 }
-// 并发池：抄 58api-image-gen 的 `Promise.all(Array.from({length}, dispatcher))` 结构（单 key，去掉多 worker/粘性分组）。
+// 并发池：抄 24hapi-image-gen 的 `Promise.all(Array.from({length}, dispatcher))` 结构（单 key，去掉多 worker/粘性分组）。
 // N 个 dispatcher 从共享游标 cursor 拉任务，跑完一个立刻拉下一个，直到队列空。
 async function runImagePool(total, concurrency, runTask) {
   const results = new Array(total);
@@ -1271,7 +1271,7 @@ async function cmdImage(cfg, args) {
   const chain = noFallback ? [primary.id] : [primary.id, ...IMG_FALLBACKS.filter(f => f !== primary.id)];
   const endpointOf = () => refs.length ? "/v1/images/edits (multipart)" : "/v1/images/generations";
 
-  // 批次：每个提示词各出 n 张 → 总槽位；并发池并行跑（抄 58api-image-gen 的 dispatcher×N 结构）
+  // 批次：每个提示词各出 n 张 → 总槽位；并发池并行跑（抄 24hapi-image-gen 的 dispatcher×N 结构）
   const slots = [];
   for (let p = 0; p < prompts.length; p++)
     for (let k = 0; k < n; k++)
@@ -1548,7 +1548,7 @@ async function cmdDepth(cfg, args) {
   log("[depth] 下一步：亲眼逐帧读 → 判运镜 → 写分镜头脚本 → 收敛最终提示词（见 references/reverse.md）");
 }
 // ---------- audio 拆解（反推⑦：人声转写 + BGM风格描述 + 音效时间轴）----------
-// 58api 无可用 STT 渠道（whisper/gpt-4o-transcribe 全 model_not_found），但 Gemini 多模态
+// 24hapi 无可用 STT 渠道（whisper/gpt-4o-transcribe 全 model_not_found），但 Gemini 多模态
 // （默认 gemini-3.7-flash；input_audio 走 OpenAI Chat Completions 兼容端点）能一次拆出
 // 台词/BGM/音效——比纯 whisper 更全。时间戳是模型估算、非帧级精准（要词级精准等 whisper 渠道）。
 const AUDIO_MODEL_DEFAULT = "gemini-3.7-flash";
@@ -1668,7 +1668,7 @@ async function cmdCaps(cfg) {
 // ---------- main ----------
 async function main(argv = process.argv.slice(2)) {
   const args = parseArgs(argv);
-  if (args["version"]) { log("58API-Video-Studio " + PLUGIN_VERSION); return; }
+  if (args["version"]) { log("24HAPI-Video-Studio " + PLUGIN_VERSION); return; }
   const cfg = loadConfig();
   if (args["set-key"]) { cfg.apiKey = String(args["set-key"]); saveConfigPatch({ apiKey: cfg.apiKey }); log("API Key 已保存到 " + CONFIG_PATH + "（" + mask(cfg.apiKey) + "）"); return; }
   if (args["set-access-token"]) return cmdSetAccessToken(cfg, args["set-access-token"]);
@@ -1697,7 +1697,7 @@ async function main(argv = process.argv.slice(2)) {
   if (cmd === "concat") return cmdConcat(cfg, args);
   if (cmd === "depth") return cmdDepth(cfg, args);
   if (cmd === "audio") return cmdAudio(cfg, args);
-  log(["58api-video-studio CLI — 用法:",
+  log(["24hapi-video-studio CLI — 用法:",
     '  配置生成 Key: node studio.mjs --set-key "sk-..."',
     '  聊天配置访问令牌: node studio.mjs --set-access-token "<令牌>"（优先；自动验证并脱敏保存）',
     '  隐藏输入访问令牌: node studio.mjs --configure-access-token（备用；不写配置文件）',
@@ -1722,7 +1722,7 @@ async function main(argv = process.argv.slice(2)) {
     "  运动理解: node studio.mjs depth --video <片> [--mode auto|character|landscape|action] [--fps N] [--no-depth] [--out 目录]",
     "          题材自适应：character=真深度读人物动作/前后景；landscape=运动热图+原帧光色、跳深度(--with-depth 强开)；action=多人骨架(YOLO-pose)+运动+深度读武打连招(--no-pose 关骨架)；auto=都出自己挑。所有模式都出 motion_heat 读运镜",
     "  音频拆解: node studio.mjs audio --video <片> [--audio 音频] [--start 秒 --end 秒] [--model gemini-3.7-flash] [--separate] [--out 目录] [--dry-run]",
-    "          抽音→Gemini 多模态一次拆出「人声台词(带时间戳) / BGM风格描述 / 音效时间轴」；默认 gemini-3.7-flash。58api 无专用 STT 渠道故走多模态。--separate 用本地 Demucs 分人声/伴奏供核对。BGM 只描述不提取原曲(版权)"].join("\n"));
+    "          抽音→Gemini 多模态一次拆出「人声台词(带时间戳) / BGM风格描述 / 音效时间轴」；默认 gemini-3.7-flash。24hapi 无专用 STT 渠道故走多模态。--separate 用本地 Demucs 分人声/伴奏供核对。BGM 只描述不提取原曲(版权)"].join("\n"));
 }
 
 const invokedAsScript = process.argv[1] && resolve(process.argv[1]).toLowerCase() === resolve(SCRIPT_PATH).toLowerCase();

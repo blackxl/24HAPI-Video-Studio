@@ -1,14 +1,14 @@
 {
-  "name": "58api-video-plugins",
+  "name": "24hapi-video-plugins",
   "interface": {
-    "displayName": "58API-Video-Studio"
+    "displayName": "24HAPI-Video-Studio"
   },
   "plugins": [
     {
-      "name": "58api-video-studio",
+      "name": "24hapi-video-studio",
       "source": {
         "source": "local",
-        "path": "./plugins/58api-video-studio"
+        "path": "./plugins/24hapi-video-studio"
       },
       "policy": {
         "installation": "AVAILABLE",

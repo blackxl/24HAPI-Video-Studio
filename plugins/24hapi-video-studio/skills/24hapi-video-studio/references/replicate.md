@@ -44,7 +44,7 @@ node studio.mjs video --identity-image "assets/source/person.jpg" --image "asset
 dry-run 必须输出 `mode:"authorized-direct"`。若请求里只有 AI 首尾帧而没有原照片，停止提交。
 
 **生图模型选型（默认 gpt-image-2，按需切 4K）：**
-- 默认 / 稳定出图 / 锚定图：`gpt-image-2`（稳定 2K，出图稳、支持 `--ref`）——**不写 `--model` 就是它**；newapi 网关侧对该模型自带兜底。要海报级更高清再显式 `--model gpt-image-2-4k`（16:9 真 4K UHD；58api 侧该渠道时有时无、断渠道直接报错、不自动回退）。
+- 默认 / 稳定出图 / 锚定图：`gpt-image-2`（稳定 2K，出图稳、支持 `--ref`）——**不写 `--model` 就是它**；newapi 网关侧对该模型自带兜底。要海报级更高清再显式 `--model gpt-image-2-4k`（16:9 真 4K UHD；24hapi 侧该渠道时有时无、断渠道直接报错、不自动回退）。
 - **普通新身份或产品需要多张一致图**：可用 `--ref <首图>` 延续。**授权真人不得这样替代身份**：后续每张图仍必须直接带原照片 `--identity-ref`，上一张 AI 图只能作为额外场景/姿态参考。
 
   ```powershell
